@@ -3,6 +3,15 @@
 What Atlas does for Aaron, in plain words. How it's built is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Direction
+**Polish, 2.22 – 2.24** (2026-12-12): right-click the ATLAS logo for the **power orb** (the title glitches and flares,
+the reactor spins up, an oval unfolds: POWER OFF in the middle, a second click when helpers are running; TRAY and
+RESTART on its sides). The **tray icon is always there**; its menu ends with *Power off Atlas*. **No native menus**:
+a right-click in any text box opens Atlas's own. **ADD PROJECT** is the one way in (the header's +, the Lab's tool
+row, the GitHub panel): a **TYPE tag** stays lit warn until you pick what it is; SOFTWARE does what New code project
+did, in the same dialog; CLONE FROM GITHUB and ADD AN EXISTING FOLDER sit at its foot. **CODIFIER is now SOFTWARE** on
+screen (Codifier stays the name for the code's own assets). **Size sliders** in the header: UI zooms the whole
+window, CRD scales the cards (Ctrl + / - / 0, Ctrl + wheel over the cards). Next: chunk S, `docs/design/DECK.md`.
+
 **⌬ Catalyzer** (2.21): a Lab project's own folder (its marker, history file, doc copies, backups) is `⌬ Catalyzer` (the app-data mark), like the Lab's top folders. `_Catalyzer` from before still reads; on start Atlas renames each project's `_Catalyzer` once, and a repo's OneDrive link follows its history file on the rescan.
 
 **Catalyzer is now Atlas** (2.20): the app, its exe (Atlas.exe), install folder (%LOCALAPPDATA%\Programs\Atlas), settings (%APPDATA%\Atlas), data (%LOCALAPPDATA%\Atlas), solution, projects, namespaces and SDK (IAtlasHost, IAtlasPlugin, AtlasTheme). CATALYZER stays the name of the Lab section (idea → project → product) and CODIFIER its code side. The first start copies settings and data from the old Catalyzer folders (Legacy.cs); the installer retires the old Catalyzer copy and carries its start-at-sign-in entries over. File formats keep their names: `.catalyzer\` (the link, the principles), `catalyzer.json`, the Lab's `_Catalyzer` folders, the CATALYZER_* environment variables.
@@ -27,7 +36,7 @@ every file and folder of the Codex, and each file shows a chip: ATLAS (opens ins
 
 **Atlas** (2.12.0) is the front end to everything of Aaron's: the app opens as Atlas with four tabs, ATLAS (find
 anything, browse, storage health), CODEX (ideas, notes, lists; was The File Cabinet), CATALYZER (The Lab, plus
-Codifier: every repo, was Atlas Code) and WAREHOUSE. The exe and folders are still called Atlas.
+SOFTWARE: every repo; was Codifier, and Atlas Code before that) and WAREHOUSE. The exe and folders are still called Atlas.
 
 Atlas takes Aaron's work from **idea to project to product** (spec: `docs/design/LAB.md`). **Atlas Lab** is
 one of three homes: **The File Cabinet** (ideas, notes, lists), **The Lab** (every project) and **The Warehouse**
@@ -102,8 +111,8 @@ also carries the rulebook every app follows (`principles/`), so the hub and its 
   second PC the repos arrive from OneDrive by themselves, so a change made on one PC becomes an update offer on the other.
 - **Break the GitHub link** (the LAB chip's menu): a zip into `_Catalyzer\backups`, then the remote goes; GitHub's
   copy is left as it is.
-- **New Lab project** (not code): its folder under `Projects\<category>`, starter folders, README / ROADMAP / NOTES.
-  **New code project**: a repo in the source folder, with *Add to The Lab* as a switch.
+- **ADD PROJECT** (2.23), any type but SOFTWARE: its folder under `Projects\<category>`, starter folders, README /
+  ROADMAP / NOTES. SOFTWARE: a repo in the source folder, with *Add to The Lab* as a switch.
 - **The other PC:** Settings → The Lab → *In The Lab, not on this PC* → GET (or the card's chip).
 - **`_Scrapped`:** Settings → The Lab shows its size and suggests a clean-up past 2% of the drive (at least 1 GB).
   Atlas never deletes.
@@ -113,8 +122,8 @@ also carries the rulebook every app follows (`principles/`), so the hub and its 
   stored).
 - **GitHub panel:** every repo on the account against this PC: CLONE what's missing, PUSH what's ahead, PUBLISH a
   local repo. Nothing is ever deleted.
-- **New code project:** a repo from the templates (GitHub only if asked, Add to The Lab as a switch); it ends with
-  the Claude hand-off (project instructions and a kickoff prompt, each with COPY). **New Lab project:** see *The Lab*.
+- **ADD PROJECT → SOFTWARE:** a repo from the templates (GitHub only if asked, Add to The Lab as a switch); it ends
+  with the Claude hand-off (project instructions and a kickoff prompt, each with COPY). Other types: see *The Lab*.
 
 ### Git on the card
 - A **GIT chip** on every card says where the repo stands against GitHub and what to do next, and clicking it does
@@ -174,8 +183,8 @@ also carries the rulebook every app follows (`principles/`), so the hub and its 
   Bin.
 
 ### The window
-- **X keeps Atlas in the tray** (it keeps checking GitHub); click the tray icon to open it, right-click → Exit
-  Atlas to quit. A one-time hint says so. Settings → General → *Close to the tray* turns it off (then X quits, or
+- **X keeps Atlas in the tray** (it keeps checking GitHub); click the tray icon to open it, right-click it (or the
+  ATLAS logo) → Power off to quit. A one-time hint says so. Settings → General → *Close to the tray* turns it off (then X quits, or
   asks when work is running: ask / stop all / keep in tray). Run at Windows start goes straight to the tray.
   Windows shutting down always really quits.
 - Live themes (4 built in, plus Nexus through its plugin), reduce motion, visuals levels (FULL / BALANCED / ECO / STATIC, a separate one over Remote Desktop; ambience pauses when nobody can see it), a single instance.

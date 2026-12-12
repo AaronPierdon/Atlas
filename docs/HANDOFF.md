@@ -3,7 +3,22 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-05 (2): updates in the tray, the laptop (Atlas 2.11.0 – 2.11.1)
+## Last session — 2026-12-12: polish (Atlas 2.22.0 – 2.24.0) and the deck demos
+- **Checked first:** builds clean (warnings only in Nexus.Kit), 140 tests, the runtime log clean. Fixed: the tray menu
+  opened off to the side on a scaled screen; the tests wrote their temp Lab folders into the app's log (now
+  `test-log.txt`, a module initializer in the tests).
+- **2.22.0, Aaron's note (09:34):** right-click the logo → title glitch + reactor burst + the oval power orb
+  (`HubWindow.Orb.cs`: POWER OFF, a second click when helpers run; TRAY; RESTART). Tray icon always shown; tray menu
+  ends with *Power off Atlas*. `TextMenus`: text boxes in every window open a `CzMenu`, never Windows' own.
+- **2.23.0:** ADD PROJECT (`HubWindow.AddProject.cs`) replaces NEW CODE PROJECT and NEW LAB PROJECT everywhere; the
+  TYPE tag is required (warn until picked); SOFTWARE runs the code flow inline. CODIFIER → SOFTWARE on screen.
+- **2.24.0:** `Tune.cs`, the header's UI and CRD size sliders (MAWP's look); dialogs size in UI units; the header's
+  stats drop from the right when tight.
+- **Demos + requirements:** the Claude canvas *Atlas deck redesign demos* (the deck with regions / flip / selection /
+  info pane, the accent kit, the activity matrix three ways) and `docs/design/DECK.md`; ROADMAP chunk S (R77–R82).
+- **Not installed** (installing restarts Atlas): Aaron clicks UPDATE.
+
+## Earlier — 2026-12-05 (2): updates in the tray, the laptop (Atlas 2.11.0 – 2.11.1)
 - **Tray** (`HubWindow.UpdateTray`): a dot + notice when Atlas or an installed app has a newer repo version; click
   = UPDATE ALL (apps, then Atlas) or one. **Old clones join The Lab**: `Vault.AdoptBundle` connects a copy that's
   behind OneDrive (it used to refuse) and the sync catches it up. **Atlas is in The Lab** now (push with
@@ -119,6 +134,9 @@ the lists true. History is in git, not here.
 - **Aaron's test so far:** MAWP added to The Lab (ONEDRIVE + GITHUB, IN STEP), his old files copied in.
 
 ## Next
+0. Aaron uses 2.24 for a while (career training first; he said polish before building more). His answers to the
+   five open questions at the end of `docs/design/DECK.md` lock the deck; then chunk S from R77, one small release
+   at a time.
 1. Aaron finishes migrating and cleaning his folders; he jots friction in NOTES instead of solving it.
 2. The rest of the acceptance test when he's ready: a laptop GET → commit → push → the PC pulls; Break the GitHub
    link on a small repo; New Lab project MOSS.

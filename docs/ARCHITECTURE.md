@@ -21,14 +21,14 @@ user is in [SUMMARY.md](SUMMARY.md). Contracts other code depends on are in `des
 ## Parts
 | Part | Folder / project | Owns |
 |---|---|---|
-| **App** | `src/Atlas` | window, board, cards, drawers (settings, notes, feed, GitHub), dialogs (welcome, new project, cleanup), theme layer, tray, plugin host |
+| **App** | `src/Atlas` | window, board, cards, drawers (settings, notes, feed, GitHub), dialogs (welcome, add project, cleanup), the power orb, the size sliders, theme layer, tray, plugin host |
 | **The Lab** | `src/Atlas/Lab/` + `HubWindow.Lab.cs`, `HubWindow.LabV2.cs`, `HubWindow.NewProject.cs` | The Lab (spec `docs/design/LAB.md`): layout, project markers, Add to The Lab, the history bundle as a git remote, New Lab / code project, OneDrive sign-in |
-| **Tests** | `tests/Atlas.Tests` | xUnit against throwaway folders and bare repos: The Lab (layout, add, new, break, GET), two PCs sharing a bundle, New code project, manifests, names |
+| **Tests** | `tests/Atlas.Tests` | xUnit against throwaway folders and bare repos: The Lab (layout, add, new, break, GET), two PCs sharing a bundle, a new code project, manifests, names |
 | **SDK** | `src/Atlas.Sdk` | the plugin API (API 5): themes, card actions and badges, project sources, background work, feeds, plugin settings. Add-only |
 | **NexusPlugin** | `plugins/Atlas.Nexus` | the live Nexus theme (through `NexusPublicApi`) and the NEXUS button |
 | **LinkPlugin** | `plugins/Atlas.Link` | LINK per card: a hidden Windows terminal through a mailbox in the repo |
 | **HelpersPlugin** | `plugins/Atlas.Helpers` | a project's long-running scripts (`helpers` in `catalyzer.json`) |
-| **Principles** | `principles/` | the Atlas Development Principles and the templates New code project copies. Docs only, versioned in `principles/VERSION` |
+| **Principles** | `principles/` | the Atlas Development Principles and the templates ADD PROJECT → SOFTWARE copies. Docs only, versioned in `principles/VERSION` |
 | **tools** | `tools/` | `install.ps1` (Release → `%LOCALAPPDATA%\Programs\Atlas`, principles bundled), `uninstall.ps1`, `snap.ps1` |
 
 The app never references a plugin or Nexus. Plugins only see the SDK.
@@ -60,7 +60,7 @@ The app never references a plugin or Nexus. Plugins only see the SDK.
 | `LabTypes` | `Lab/LabTypes.cs` | the project types (= flat category folders) and their starter folders; name rules, ids (slugs) |
 | `LabManifest` | `Lab/LabManifest.cs` | Atlas's keys in a repo's `catalyzer.json` (id, type, code): edit atomically keeping other keys |
 | `OneDrive` | `Lab/OneDrive.cs` | MSAL sign-in, Graph item by path (is the Lab folder in the cloud), local ↔ OneDrive paths |
-| `LabCreate`, `LabRoot` | `Lab/LabCreate.cs` | New code project without UI: checks, templates, first commit, GitHub if asked; `LabRoot` = the Lab folder's place in OneDrive |
+| `LabCreate`, `LabRoot` | `Lab/LabCreate.cs` | a new code project without UI: checks, templates, first commit, GitHub if asked; `LabRoot` = the Lab folder's place in OneDrive |
 | `LabV2` | `Lab/LabV2.cs` | The Lab: layout (`Ensure`), the `_Catalyzer\catalyzer.json` marker, `Scan` of Projects\, `AddRepo`, `NewProject`, `Zip`, `BreakGitHub`, `Get`, `ScrappedSize` |
 | `Vault` | `Lab/Vault.cs` | a code project's history as one git bundle in its `_Catalyzer` folder (`BackupTo`: verified, swapped in atomically, skipped when refs haven't moved, refused when the bundle has commits this repo lacks), monthly copies, doc copies, `Restore`; the bundle as the `vault` git remote (`AttachBundle`, `AdoptBundle`, `Track`, `Push`, `Get`) |
 | `LabSettings` | `Lab/LabSettings.cs` | The Lab's one setting (new code projects on GitHub or not), tolerant JSON |
@@ -80,7 +80,10 @@ The app never references a plugin or Nexus. Plugins only see the SDK.
 | `HubWindow.Cabinet` | `HubWindow.Cabinet.cs` | the FILE CABINET and WAREHOUSE panes, NEW IDEA / NOTE, FROM GOOGLE TASKS, Settings → locations and Google Tasks |
 | `HubWindow.Lab` | `HubWindow.Lab.cs` | OneDrive sign-in, choosing the Lab folder, the LAB button, Settings → The Lab's setup, the welcome's step 3 |
 | `HubWindow.UpdateTray` | `HubWindow.UpdateTray.cs` | updates in the tray: `PendingUpdates` (installed apps whose repo version is newer, then Atlas), the dot icon, the notice, UPDATE ALL (apps, then Atlas via `AfterInstall`) |
-| `HubWindow.LabV2` | `HubWindow.LabV2.cs` | the LAB / CODE tabs and filter, the LAB chip and menu, Add to The Lab, Break the GitHub link, GET, New Lab project, `AutoSync` |
+| `HubWindow.LabV2` | `HubWindow.LabV2.cs` | the LAB / CODE tabs and filter, the LAB chip and menu, Add to The Lab, Break the GitHub link, GET, `AutoSync` |
+| `HubWindow.AddProject` | `HubWindow.AddProject.cs` | ADD PROJECT: the one dialog for every type; the required TYPE tag; SOFTWARE runs `LabCreate` + `LabV2.AddRepo` + the hand-off, the rest `LabV2.NewProject` |
+| `HubWindow.Orb`, `PowerOrb`, `TextMenus` | `HubWindow.Orb.cs` | the logo's right-click: title glitch, reactor burst, the oval power orb (POWER OFF, TRAY, RESTART); text boxes' right-click as a `CzMenu` in every window |
+| `Tune` | `Tune.cs` | the header's size sliders (UI zooms `_root`, CRD scales `_cards`; `Fit` measures in card units) |
 | `PluginHost` | `Plugins.cs` | loads plugins, implements `IAtlasHost` |
 | `ThemeService`, `Cz` | `Theme.cs`, `Controls.cs` | theme roles as `Cz*` resources; the drawn controls (Glass, CzButton, Chip, CzMenu…) |
 | `Prefs`, `Log` | `Prefs.cs` | settings.json; the log (rolls at 1 MB) |
@@ -122,7 +125,7 @@ The app never references a plugin or Nexus. Plugins only see the SDK.
    git and notes state.
 5. A 15-minute timer and FETCH ALL fetch every repo, three at a time.
 
-### New code project
+### ADD PROJECT → SOFTWARE
 1. The dialog fills a `LabCreate.Plan` (name, one line, GitHub or not).
 2. `LabCreate.Run`: `CheckLocal` (name, folder free, principles) and `CheckRemote` (GitHub `Has`, only if GitHub is
    on). Nothing is made until all pass.
