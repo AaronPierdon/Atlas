@@ -8,7 +8,7 @@ using System.Windows.Shapes;
 namespace Atlas
 {
     /// <summary>
-    /// CODIFIER with both filters off shows no software projects: a question in the middle instead, with a light
+    /// SOFTWARE with both filters off shows no software projects: a question in the middle instead, with a light
     /// animation (two transforms on the GPU, 30 fps, nothing at all under Reduce motion), built once and reused.
     /// Its buttons set the same filter the toggles up top show (Aaron, 2026-12-06).
     /// </summary>

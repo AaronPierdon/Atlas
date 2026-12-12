@@ -130,7 +130,7 @@ namespace Atlas
             b.Children.Add(LabSetup(() => { if (_drawerOpen) BuildSettings(); }));
             b.Children.Add(Cz.Mono("SOURCE FOLDER (SOFTWARE PROJECTS)", 10, "CzTextDimBrush").Also(t => t.Margin = new Thickness(0, 10, 0, 6)));
             b.Children.Add(Cz.Mono(ProjectsRoot.ToUpperInvariant(), 11.5, "CzTextBrush").Also(t => { t.TextWrapping = TextWrapping.Wrap; t.Margin = new Thickness(0, 0, 0, 4); }));
-            b.Children.Add(Note("Where code lives: every software project here is a card under CODIFIER. Never inside OneDrive."));
+            b.Children.Add(Note("Where code lives: every software project here is a card under SOFTWARE. Never inside OneDrive."));
             b.Children.Add(LabV2Settings());
 
             // ---------------- GITHUB (2.17)
@@ -185,7 +185,7 @@ namespace Atlas
 
             // ---------------- FOLDERS
             b.Children.Add(Section("Source folders", Prefs.Value.Roots.Count + Prefs.Value.Extra.Count + " FOLDERS"));
-            b.Children.Add(Note("Where your code lives, like Documents for files: every software project (a git folder, or one with a catalyzer.json) in these is a card under CODIFIER. The first is where new code projects go. 'archives' is never scanned."));
+            b.Children.Add(Note("Where your code lives, like Documents for files: every software project (a git folder, or one with a catalyzer.json) in these is a card under SOFTWARE. The first is where new code projects go. 'archives' is never scanned."));
             var rootsNow = Prefs.Value.Roots.ToList();
             for (int ri = 0; ri < rootsNow.Count; ri++)
             {

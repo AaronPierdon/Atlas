@@ -13,7 +13,7 @@ namespace Atlas
     /// <summary>
     /// The Lab, 2.0.0: two tabs on one board. CODE is every repo in the source folder (filter: all / in The Lab / not in
     /// The Lab); LAB is every project in &lt;Lab&gt;\Projects. A repo enters The Lab only through ADD TO THE LAB; a non-code
-    /// project only through NEW LAB PROJECT. All the file and git work is in <see cref="LabV2"/>.
+    /// project only through ADD PROJECT. All the file and git work is in <see cref="LabV2"/>.
     /// </summary>
     public sealed partial class HubWindow
     {
@@ -120,10 +120,10 @@ namespace Atlas
             void Main(string id, string label, string glyph, string tip) => head.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; Prefs.Save(x => x.Tab = id); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: Tab == id, height: 30, tip: tip) { Margin = new Thickness(0, 0, 8, 6) });
             void Sep(Panel to = null) => (to ?? subs).Children.Add(Cz.Mono("  │  ", 12, "CzTextFaintBrush").Also(t => { t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(4, 0, 4, 6); }));
             void Sub(string label, bool on, Action pick, string glyph = null) => subs.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; pick(); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: on, height: 26) { Margin = new Thickness(0, 2, 6, 6) });
-            // Atlas, the front end to Me (2026-12-06): ATLAS · CODEX · CATALYZER (its LAB, with CODIFIER for code) · WAREHOUSE
+            // Atlas, the front end to Me (2026-12-06): ATLAS · CODEX · CATALYZER (its LAB, SOFTWARE for code) · WAREHOUSE
             Main("atlas", null, "\uE909", "HOME  //  FIND ANYTHING  ·  BROWSE  ·  STORAGE HEALTH");   // icon only: the home button
             Main("cabinet", "CODEX", "\uE8F1", "IDEAS, NOTES, LISTS (THE FILE CABINET)");
-            Main("lab", "CATALYZER", "\uE8B7", "THE LAB: PROJECTS OF EVERY TYPE  //  CODIFIER: EVERY SOFTWARE PROJECT");
+            Main("lab", "CATALYZER", "\uE8B7", "THE LAB: PROJECTS OF EVERY TYPE  //  SOFTWARE: EVERY SOFTWARE PROJECT ON THIS PC");
             Main("warehouse", "WAREHOUSE", "\uE7B8", "FINISHED WORK AND RELEASES");
             Sep(head);
             if (Tab == "atlas") { }
@@ -146,7 +146,7 @@ namespace Atlas
                 Sub("ALL", LabSub == "all", () => Prefs.Save(x => x.LabSub = "all"));
                 Sub("GROUPS", LabSub == "groups", () => Prefs.Save(x => x.LabSub = "groups"), "\uE8F1");
                 Sub("REMOTE INBOX" + (InboxNew > 0 ? "  ·  " + InboxNew : ""), LabSub == "remote", () => { Prefs.Save(x => x.LabSub = "remote"); _ = CheckInbox(); }, "\uE896");   // projects started away from this PC   // groups of projects, with their own notes and roadmap
-                foreach (var t in LabSubTypes()) { var tt = t; Sub(t.Id == "software" ? "CODIFIER" : t.Label.ToUpperInvariant(), LabSub == t.Id, () => Prefs.Save(x => x.LabSub = tt.Id), t.Id == "software" ? "\uE943" : t.Glyph); }
+                foreach (var t in LabSubTypes()) { var tt = t; Sub(t.Label.ToUpperInvariant(), LabSub == t.Id, () => Prefs.Save(x => x.LabSub = tt.Id), t.Id == "software" ? "\uE943" : t.Glyph); }
                 void T(string label, bool on, Action pick) => tools.Children.Add(new CzButton(label, () => { pick(); BuildTabBar(); RebuildButtons(); Filter(); }, primary: on, height: 26) { Margin = new Thickness(0, 2, 6, 6) });
                 if (LabSub == "software")
                 {
@@ -154,7 +154,7 @@ namespace Atlas
                     T("LAB PROJECTS", inOn, () => Prefs.Save(x => x.CodeFilter = CodeFilterOf(!inOn, outOn)));
                     T("LOCAL PROJECTS", outOn, () => Prefs.Save(x => x.CodeFilter = CodeFilterOf(inOn, !outOn)));
                 }
-                tools.Children.Add(new CzButton("NEW LAB PROJECT", NewLabProject, "\uE710", height: 26, tip: "A FOLDER + ITS DOCS IN THE LAB  //  NOT CODE") { Margin = new Thickness(0, 2, 6, 6) });
+                tools.Children.Add(new CzButton("ADD PROJECT", AddProject, "\uE710", primary: true, height: 26, tip: "ANY TYPE: SOFTWARE, MUSIC, ART...  //  YOU PICK WHAT IT IS") { Margin = new Thickness(0, 2, 6, 6) });
                 if (LabNow.Local() is string lr && Directory.Exists(lr)) tools.Children.Add(new CzButton("OPEN THE LAB", () => PluginHost.I?.OpenFolder(lr), "\uE838", height: 26) { Margin = new Thickness(0, 2, 6, 6) });
             }
             ShowTab();
@@ -185,8 +185,8 @@ namespace Atlas
             if (shown > 0 || Tab != "lab" || pick) return;
             _tabEmpty.Text = !LabNow.IsSet ? "Choose the Lab folder first: Settings → The Lab → CHOOSE."
                 : LabSub == "software" ? (CodeFilter == "in" ? "No software project is in The Lab yet: turn on LOCAL PROJECTS, then right-click a card → Add to The Lab." : CodeFilter == "out" ? "Every software project on this PC is in The Lab." : "No software projects in " + ProjectsRoot + ".")
-                : LabSub == "all" ? "Nothing in The Lab yet. Add a software project under CODIFIER (right-click → Add to The Lab), or make a NEW LAB PROJECT."
-                : "No " + (LabTypes.LabelOf(LabSub) ?? LabSub).ToLowerInvariant() + " projects yet: NEW LAB PROJECT.";
+                : LabSub == "all" ? "Nothing in The Lab yet: ADD PROJECT, or bring a software project in from SOFTWARE (right-click its card → Add to The Lab)."
+                : "No " + (LabTypes.LabelOf(LabSub) ?? LabSub).ToLowerInvariant() + " projects yet: ADD PROJECT.";
             _cards.Children.Add(_tabEmpty);
         }
 
@@ -299,82 +299,12 @@ namespace Atlas
             if (ok) { Prefs.Save(x => { if (!x.Extra.Contains(dest, StringComparer.OrdinalIgnoreCase)) x.Extra.Add(dest); }); _board.Rescan(); }
         }
 
-        // ------------------------------------------------------------------ new lab project (not code)
-
-        private void NewLabProject()
-        {
-            var root = LabNow.Local();
-            if (root == null || !Directory.Exists(root)) { Drawer(true); Say("SET THE LAB FOLDER FIRST  //  SETTINGS → THE LAB"); return; }
-            var d = Dialog("New Lab project", 640, onEsc: null);
-            d.Body.Children.Add(Para("A folder in The Lab with its starter folders and docs (README, ROADMAP, NOTES). SOFTWARE makes a code project instead: its repo in your source folder, its history in the Lab, and GitHub as Settings → GitHub says.", 13.5));
-            string type = "business";
-            LabV2.Item parent = null;
-            string groupId = null;
-            d.Body.Children.Add(Caption("what it is"));
-            var typeRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
-            d.Body.Children.Add(typeRow);
-            d.Body.Children.Add(Caption("name"));
-            var (nameRow, name) = Field("e.g. MOSS");
-            d.Body.Children.Add(nameRow);
-            d.Body.Children.Add(Caption("what it's for (one line)"));
-            var (descRow, desc) = Field("e.g. An automated moss lab: sealed pods, cups as the product");
-            d.Body.Children.Add(descRow);
-            d.Body.Children.Add(Caption("inside"));
-            var parentBtn = new CzButton("", null, "", height: 30) { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
-            d.Body.Children.Add(parentBtn);
-            d.Body.Children.Add(Caption("group"));
-            d.Body.Children.Add(GroupPickButton(() => groupId, id => groupId = id));
-            var where = Cz.Mono("", 10, "CzTextFaintBrush"); where.TextWrapping = TextWrapping.Wrap; where.Margin = new Thickness(0, 4, 0, 8);
-            d.Body.Children.Add(where);
-            var (st, set) = Step(""); st.Visibility = Visibility.Collapsed; d.Body.Children.Add(st);
-            void Refresh()
-            {
-                typeRow.Children.Clear();
-                // 2.19.1: SOFTWARE is here too; it hands over to NEW CODE PROJECT (repo + Lab + GitHub) with what's typed so far
-                if (LabTypes.Find("software") is LabType sw)
-                    typeRow.Children.Add(new CzButton("SOFTWARE", () => { var n0 = name.Text.Trim(); var d0 = desc.Text.Trim(); var g0 = groupId; d.Close(); Dispatcher.BeginInvoke(new Action(() => NewProject(n0, d0, g0)), System.Windows.Threading.DispatcherPriority.Background); }, sw.Glyph, height: 30, tip: "A CODE PROJECT: ITS REPO, THE LAB, GITHUB") { Margin = new Thickness(0, 0, 8, 8) });
-                foreach (var lt in LabTypes.All.Where(x => x.Id != "software" && !(x.OnePerLab && LabItems.Any(i => i.Type == x.Id))))
-                {
-                    var x = lt;
-                    typeRow.Children.Add(new CzButton(lt.Label.ToUpperInvariant(), () => { type = x.Id; Refresh(); }, lt.Glyph, primary: lt.Id == type, height: 30, tip: lt.Hint.ToUpperInvariant()) { Margin = new Thickness(0, 0, 8, 8) });
-                }
-                parentBtn.SetLabel(parent == null ? "NOT INSIDE ANOTHER PROJECT  ▾" : "INSIDE " + parent.Name.ToUpperInvariant() + "  ▾");
-                var n = string.IsNullOrWhiteSpace(name.Text) ? "<NAME>" : name.Text.Trim();
-                var folder = parent != null ? Path.Combine(parent.Folder, n) : Path.Combine(LabV2.ProjectsDir(root), LabV2.CategoryPath(type), n);
-                where.Text = "FOLDER  " + LabV2.RelTo(root, folder).ToUpperInvariant() + "\nSTARTS  " + string.Join(", ", (LabTypes.Find(type)?.LabFolders ?? Array.Empty<string>()).Concat(new[] { "README.md", "ROADMAP.md", "NOTES.md" })).ToUpperInvariant();
-            }
-            name.TextChanged += (s, e) => Refresh();
-            parentBtn.Click = () =>
-            {
-                var items = new List<CzMenu.Item> { new CzMenu.Item { Text = "Not inside another project", Check = parent == null, Click = () => { parent = null; Refresh(); } }, new CzMenu.Item { Separator = true } };
-                foreach (var x in LabItems.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase)) { var xx = x; items.Add(new CzMenu.Item { Text = x.Name, Glyph = LabTypes.Find(x.Type)?.Glyph, Hint = LabTypes.LabelOf(x.Type)?.ToLowerInvariant(), Check = parent == x, Click = () => { parent = xx; Refresh(); } }); }
-                new CzMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom }.Show(parentBtn, "INSIDE", items);
-            };
-            Refresh();
-            d.Buttons.Children.Add(Btn("CANCEL", d.Close));
-            var go = Btn("MAKE IT", null, "", primary: true);
-            go.Click = () =>
-            {
-                st.Visibility = Visibility.Visible;
-                var r = LabV2.NewProject(root, name.Text, type, desc.Text, parent?.Folder, groupId);
-                set(r.Say, r.Ok ? Tone.Ok : Tone.Warn, false);
-                if (!r.Ok) return;
-                Log.Write("new lab project " + r.Item.Name + " at " + r.Item.Folder, show: true);
-                d.Buttons.Children.Clear();
-                d.Buttons.Children.Add(Btn("OPEN ITS FOLDER", () => { d.Close(); OpenLabFolder(r.Item); }));
-                d.Buttons.Children.Add(Btn("DONE", d.Close, primary: true));
-                Prefs.Save(x => x.Tab = "lab"); BuildTabBar();
-                _board.Rescan();
-            };
-            d.Buttons.Children.Add(go);
-        }
-
         // ------------------------------------------------------------------ settings → the lab
 
         private FrameworkElement LabV2Settings()
         {
             var box = new StackPanel();
-            box.Children.Add(Note("The Lab holds Projects (a folder per category), _Catalyzer and _Scrapped. Nothing goes in on its own: add a software project from its card (right-click → Add to The Lab), or make a New Lab project. Each project keeps its history, its marker and its doc copies in its own _Catalyzer folder."));
+            box.Children.Add(Note("The Lab holds Projects (a folder per category), _Catalyzer and _Scrapped. Nothing goes in on its own: add a software project from its card (right-click → Add to The Lab), or ADD PROJECT. Each project keeps its history, its marker and its doc copies in its own _Catalyzer folder."));
             var root = LabNow.Local();
             if (root != null && Directory.Exists(root))
             {

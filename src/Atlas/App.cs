@@ -146,6 +146,9 @@ namespace Atlas
             w.SnapshotDialogs(2);
             await System.Threading.Tasks.Task.Delay(900);
             Save(w, Path.Combine(dir, "atlas-newproject.png"));
+            w.SnapshotDialogs(3);   // 2.23: ADD PROJECT with SOFTWARE picked (what NEW CODE PROJECT was)
+            await System.Threading.Tasks.Task.Delay(900);
+            Save(w, Path.Combine(dir, "atlas-addproject-software.png"));
             w.GitHubSetupForSnapshot();   // 2.17: the GitHub defaults slide-up
             await System.Threading.Tasks.Task.Delay(1100);
             Save(w, Path.Combine(dir, "atlas-github-setup.png"));

@@ -61,7 +61,7 @@ namespace Atlas
             body.Children.Add(top);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 12) };
             btns.Children.Add(new CzButton("REFRESH", () => LoadRepos(), "", height: 28) { Margin = new Thickness(0, 0, 8, 0) });
-            btns.Children.Add(new CzButton("NEW PROJECT", () => { CloseGitHub(); NewProject(); }, "", primary: true, height: 28) { Margin = new Thickness(0, 0, 8, 0) });
+            btns.Children.Add(new CzButton("ADD PROJECT", () => { CloseGitHub(); AddProject("software"); }, "", primary: true, height: 28) { Margin = new Thickness(0, 0, 8, 0) });
             btns.Children.Add(new CzButton("GITHUB.COM", () => Launch.Url("https://github.com/" + (Prefs.Value.GitHubLogin ?? "")), "", height: 28));
             Grid.SetRow(btns, 1); body.Children.Add(btns);
             var sv = new ScrollViewer { Content = _ghList, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };

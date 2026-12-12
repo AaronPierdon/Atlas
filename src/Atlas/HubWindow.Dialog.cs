@@ -33,7 +33,7 @@ namespace Atlas
         internal void SnapshotDialogs(int which)
         {
             CloseNotes(); CloseFeed(); ClosePrompt();
-            if (which == 1) Welcome(); else NewProject();
+            if (which == 1) Welcome(); else AddProject(which == 3 ? "software" : "");   // "": nothing picked (not even from the tab you are on)
         }
         private Action _dialogEsc;
 

@@ -56,7 +56,7 @@ namespace Atlas
             _scroll.SizeChanged += (s, e) => Fit();
             _scroll.ScrollChanged += (s, e) => { if (e.ViewportWidthChange != 0) Fit(); };   // the scroll bar arriving narrows the row
             Grid.SetRow(_tabBar, 1); body.Children.Add(_tabBar);
-            Grid.SetRow(_scroll, 2); body.Children.Add(_scroll); var pick = BuildPick(); Grid.SetRow(pick, 2); body.Children.Add(pick);   // CODIFIER with no filter on
+            Grid.SetRow(_scroll, 2); body.Children.Add(_scroll); var pick = BuildPick(); Grid.SetRow(pick, 2); body.Children.Add(pick);   // SOFTWARE with no filter on
             Grid.SetRow(_paneScroll, 2); body.Children.Add(_paneScroll);
             var browseLayer = MakeBrowseLayer(); Grid.SetRow(browseLayer, 2); body.Children.Add(browseLayer);   // CODEX → DOCUMENTS
             var docLayer = MakeDocLayer(); Grid.SetRow(docLayer, 2); body.Children.Add(docLayer);   // a document open inside Atlas   // the File Cabinet and The Warehouse
@@ -185,14 +185,7 @@ namespace Atlas
             tools.Children.Add(sg);
             tools.Children.Add(new CzIconButton("\uE895", () => FetchAll(quiet: false), "FETCH ALL  //  CHECK GITHUB FOR EVERY PROJECT"));
             tools.Children.Add(new CzIconButton("\uE72C", () => { _board.Rescan(); Say("RESCANNING"); }, "RESCAN  //  F5"));
-            CzIconButton plus = null;
-            plus = new CzIconButton("\uE710", () => new CzMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom }.Show(plus, "NEW", new List<CzMenu.Item>
-            {
-                new CzMenu.Item { Text = "New Lab project", Glyph = "\uE8F1", Hint = "a folder + docs in The Lab (not code)", Click = NewLabProject },
-                new CzMenu.Item { Text = "New code project", Glyph = "\uE710", Hint = "a software project + kickoff", Click = NewProject },
-                new CzMenu.Item { Text = "Clone from GitHub", Glyph = "\uE896", Hint = "the GitHub panel", Click = OpenGitHub },
-                new CzMenu.Item { Text = "Add an existing folder", Glyph = "\uE8DA", Click = AddFolder },
-            }), "NEW PROJECT  ·  CLONE  ·  ADD A FOLDER");
+            var plus = new CzIconButton("\uE710", AddProject, "ADD PROJECT  //  SOFTWARE OR ANY OTHER TYPE  ·  CLONE  ·  AN EXISTING FOLDER");
             tools.Children.Add(plus);
             tools.Children.Add(new CzIconButton("\uE753", OpenGitHub, "GITHUB  //  ALL YOUR REPOS"));
             tools.Children.Add(new CzIconButton("\uE713", () => Drawer(!_drawerOpen), "SETTINGS  //  THEMES · PLUGINS · FOLDERS"));

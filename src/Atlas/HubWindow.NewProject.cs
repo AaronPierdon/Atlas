@@ -12,10 +12,9 @@ using Atlas.Sdk;
 namespace Atlas
 {
     /// <summary>
-    /// NEW CODE PROJECT: a repo in the source folder from the principles' templates, its first commit, GitHub if asked,
-    /// then ADD TO THE LAB if switched on (<see cref="LabV2.AddRepo"/>). <see cref="LabCreate"/> does the work: every
-    /// check first. Then the Claude hand-off: project instructions and the kickoff prompt, with COPY. Projects that
-    /// aren't code are made with NEW LAB PROJECT (HubWindow.LabV2.cs).
+    /// A software project's pieces for ADD PROJECT (HubWindow.AddProject.cs, 2.23.0; this was NEW CODE PROJECT's own
+    /// dialog): where the principles are, and the Claude hand-off afterwards (project instructions and the kickoff
+    /// prompt, with COPY).
     /// </summary>
     public sealed partial class HubWindow
     {
@@ -34,100 +33,7 @@ namespace Atlas
 
         private bool _creating;
 
-        /// <summary>NEW CODE PROJECT. 2.19.1: NEW LAB PROJECT's SOFTWARE hands over here with what was already typed.</summary>
-        private void NewProject() => NewProject(null, null, null);
-        private void NewProject(string startName, string startDesc, string startGroup)
-        {
-            var d = Dialog("New code project", 680, onEsc: null);
-            d.Body.Children.Add(Para("A software project in the source folder, made from the principles' templates, with a kickoff for a chat. Add it to The Lab to keep its history in OneDrive. For anything that isn't code, use New Lab project.", 13.5));
-            var lab = LabNow;
-            bool labHere = lab.IsSet && lab.Local() is string ll && Directory.Exists(ll);
-            var plan = new LabCreate.Plan { Type = "software", Code = true, Private = true, GitHub = LabSettings.Current.GitHubDefault("software") };
-            bool addToLab = labHere;
-            string groupId = startGroup;
-
-            d.Body.Children.Add(Caption("name (its folder)"));
-            var (nameRow, name) = Field("e.g. MOSS Controller", startName ?? "");
-            d.Body.Children.Add(nameRow);
-            d.Body.Children.Add(Caption("what it's for (one line)"));
-            var (descRow, desc) = Field("e.g. Runs the moss pods: fans, mist, light", startDesc ?? "");
-            d.Body.Children.Add(descRow);
-            var toggles = new WrapPanel { Margin = new Thickness(0, 6, 0, 8) };
-            d.Body.Children.Add(toggles);
-            if (labHere) { d.Body.Children.Add(Caption("group (in the lab)")); d.Body.Children.Add(GroupPickButton(() => groupId, id => groupId = id)); }
-            var where = Cz.Mono("", 10, "CzTextFaintBrush"); where.TextWrapping = TextWrapping.Wrap; where.Margin = new Thickness(0, 0, 0, 8);
-            d.Body.Children.Add(where);
-            var steps = new StackPanel(); d.Body.Children.Add(steps);
-
-            void Refresh()
-            {
-                toggles.Children.Clear();
-                if (labHere) toggles.Children.Add(new CzToggle(addToLab, v => { addToLab = v; Refresh(); }, "Add to The Lab") { Margin = new Thickness(0, 0, 24, 8), ToolTip = "ITS HISTORY IN ONEDRIVE: THE LAB\\PROJECTS\\SOFTWARE\\<NAME>" });
-                toggles.Children.Add(new CzToggle(plan.GitHub, v => { plan.GitHub = v; Refresh(); }, "Also on GitHub") { Margin = new Thickness(0, 0, 24, 8), ToolTip = "ONLY TO PUBLISH IT  //  YOU CAN PUBLISH LATER FROM ITS GIT WINDOW" });
-                if (plan.GitHub) toggles.Children.Add(new CzToggle(plan.Private, v => plan.Private = v, "Private") { Margin = new Thickness(0, 0, 24, 8) });
-                var n = string.IsNullOrWhiteSpace(name.Text) ? "<NAME>" : name.Text.Trim();
-                where.Text = "HERE  " + Path.Combine(ProjectsRoot, n).ToUpperInvariant() +
-                    "\nLAB   " + (addToLab && labHere ? "THE LAB \\ PROJECTS \\ " + LabV2.CategoryPath("software").ToUpperInvariant() + " \\ " + n.ToUpperInvariant() + "  (ITS HISTORY IN ONEDRIVE)" : labHere ? "NOT IN THE LAB (ADD IT LATER FROM ITS CARD)" : "NOT IN THE LAB  //  SETTINGS → THE LAB SETS ONE UP");
-            }
-            name.TextChanged += (s, e) => Refresh();
-            Refresh();
-
-            d.Buttons.Children.Add(Btn("CANCEL", d.Close));
-            var go = Btn("CREATE", null, "", primary: true);
-            d.Buttons.Children.Add(go);
-            Dispatcher.BeginInvoke(new Action(() => name.Focus()), System.Windows.Threading.DispatcherPriority.Input);
-
-            go.Click = async () =>
-            {
-                if (_creating) return;
-                steps.Children.Clear();
-                var lines = new Dictionary<string, Action<string, Tone, bool>>();
-                void Show(string key, string text, Tone tone, bool busy)
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        if (!lines.TryGetValue(key, out var set)) { var (row, st) = Step(""); steps.Children.Add(row); lines[key] = set = st; }
-                        set(text, tone, busy);
-                    });
-                }
-                plan.Name = name.Text.Trim(); plan.Description = desc.Text.Trim();
-                plan.SourceRoot = ProjectsRoot; plan.PrinciplesDir = PrinciplesDir();
-                _creating = true; go.IsEnabled = false;
-                try
-                {
-                    if (plan.GitHub && Prefs.Value.GitHubLogin == null)
-                    {
-                        Show("check", "CHECKING GITHUB...", Tone.Select, true);
-                        try { var login = await GitHub.Login(); Prefs.Save(p => p.GitHubLogin = login); }
-                        catch (Exception ex) { Show("check", "GITHUB: " + ex.Message.ToUpperInvariant() + "  //  OR SWITCH 'ALSO ON GITHUB' OFF", Tone.Warn, false); return; }
-                    }
-                    var o = await new LabCreate(plan, Show).Run(GitHub.Has, GitHub.Create);
-                    foreach (var w in o.Warnings) Log.Write("new project " + plan.Name + ": " + w);
-                    if (!o.Ok)
-                    {
-                        if (o.Folder != null && Directory.Exists(o.Folder))
-                            steps.Children.Add(Para("What's done stays done (nothing is undone or deleted). Fix the cause, then finish by hand or ask a chat; the folder is " + o.Folder + ".", 12, "CzTextFaintBrush"));
-                        return;
-                    }
-                    Log.Write("new code project " + plan.Name + " at " + o.Folder + (o.GitHubUrl != null ? " / " + o.GitHubUrl : ""), show: true);
-                    Prefs.Save(x => { if (!x.Extra.Contains(o.Folder, StringComparer.OrdinalIgnoreCase)) x.Extra.Add(o.Folder); });
-                    if (addToLab && LabNow.Local() is string lroot && Directory.Exists(lroot))
-                    {
-                        Show("lab", "ADDING IT TO THE LAB...", Tone.Select, true);
-                        var ar = await LabV2.AddRepo(o.Folder, lroot, plan.Description, "software", groupId);
-                        Show("lab", ar.Say, ar.Ok ? Tone.Ok : Tone.Warn, false);
-                        if (!ar.Ok) o.Warnings.Add("The Lab: " + ar.Say);
-                    }
-                    _board.Rescan();
-                    d.Close();
-                    Handoff(plan.Name, plan.Description, o.Folder, o.GitHubUrl, o.Version, o.Warnings);
-                }
-                catch (Exception ex) { Show("error", ex.Message.ToUpperInvariant(), Tone.Danger, false); }
-                finally { _creating = false; go.IsEnabled = true; }
-            };
-        }
-
-        /// <summary>After NEW PROJECT: what to paste into Claude, with COPY buttons, and the few clicks that remain.</summary>
+        /// <summary>After ADD PROJECT → SOFTWARE: what to paste into Claude, with COPY buttons, and the few clicks that remain.</summary>
         private void Handoff(string name, string what, string dir, string url, string version, IList<string> warnings = null)
         {
             const bool code = true;

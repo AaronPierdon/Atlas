@@ -43,7 +43,7 @@ namespace Atlas
             Add("NOTES", "CODEX", PlacePath(Locations.Place.Notes));
             Add("LISTS", "CODEX", PlacePath(Locations.Place.Lists));
             Add("THE LAB", "CATALYZER", LabNow.Local());
-            Add("CODE ON THIS PC", "CODIFIER", ProjectsRoot, namesOnly: true);
+            Add("CODE ON THIS PC", "SOFTWARE", ProjectsRoot, namesOnly: true);
             Add("THE WAREHOUSE", "WAREHOUSE", WarehousePath);
             return l;
         }
@@ -72,7 +72,7 @@ namespace Atlas
             EnsureAtlasIndex();
             var head = new StackPanel { Margin = new Thickness(0, 2, 0, 12) };
             head.Children.Add(Cz.Head("ATLAS", 24, "CzTextBrush"));
-            head.Children.Add(Cz.Mono("THE FRONT END TO ME  //  CODEX  ·  CATALYZER (LAB + CODIFIER)  ·  THE WAREHOUSE", 10.5, "CzAccentBrush"));
+            head.Children.Add(Cz.Mono("THE FRONT END TO ME  //  CODEX  ·  CATALYZER (THE LAB + SOFTWARE)  ·  THE WAREHOUSE", 10.5, "CzAccentBrush"));
             _pane.Children.Add(head);
             var bar = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
             bar.Children.Add(new CzButton(_atlasBusy ? "INDEXING..." : "REFRESH", () => { EnsureAtlasIndex(force: true); BuildPane(); }, "", height: 30, tip: "READ EVERY HOME AGAIN  //  NAMES, SIZES, CLOUD OR ON THIS PC") { Margin = new Thickness(0, 0, 8, 6) });
@@ -174,7 +174,7 @@ namespace Atlas
             Card("CODEX", "LISTS " + Count("LISTS", ".md", ".csv", ".xlsx"), "lists (.md) and tables (.csv, .xlsx)", "", () => Go("cabinet", x => x.CabinetSub = "lists"));
             var items = LabItems;
             Card("CATALYZER", "THE LAB " + items.Count, "every project, every type", "", () => Go("lab", x => x.LabSub = "all"));
-            Card("CODIFIER", "CODE " + items.Count(i => i.IsCode) + " IN THE LAB", "software projects: git, the link, helpers, installs", "", () => Go("lab", x => x.LabSub = "software"));
+            Card("SOFTWARE", "CODE " + items.Count(i => i.IsCode) + " IN THE LAB", "software projects: git, the link, helpers, installs", "", () => Go("lab", x => x.LabSub = "software"));
             var wh = WarehousePath;
             Card("WAREHOUSE", "FINISHED WORK", wh != null && Directory.Exists(wh) ? string.Join(", ", Categories(wh)) : "not chosen yet", "", () => Go("warehouse"));
             _pane.Children.Add(row);
