@@ -30,6 +30,9 @@ namespace Atlas
         public double Width { get; set; } = 1500;
         public double Height { get; set; } = 920;
         public bool Maximized { get; set; }
+        /// <summary>2.24: the header's size sliders. UI zooms the whole window; CARD scales the card field only.</summary>
+        public double UiScale { get; set; } = 1;
+        public double CardScale { get; set; } = 1;
         public bool ReduceMotion { get; set; }
         /// <summary>Visuals on this PC: "full", "balanced", "eco" or "static" (see <see cref="VisualLevel"/>).</summary>
         public string VisualsLocal { get; set; } = "full";

@@ -85,9 +85,14 @@ namespace Atlas
             {
                 if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { _search.Focus(); _search.SelectAll(); e.Handled = true; }
                 else if (e.Key == Key.F5) { _board.Rescan(); e.Handled = true; }
+                else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.OemPlus or Key.Add) { Nudge(false, 0.05); e.Handled = true; }
+                else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.OemMinus or Key.Subtract) { Nudge(false, -0.05); e.Handled = true; }
+                else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.D0 or Key.NumPad0) { Nudge(false, 0); e.Handled = true; }
                 else if (e.Key == Key.Escape) { if (OrbOpen) CloseOrb(); else if (_noteEditCancel != null) _noteEditCancel(); else if (DialogOpen) _dialogEsc?.Invoke(); else if (PromptOpen) ClosePrompt(); else if (GitHubOpen) CloseGitHub(); else if (FeedOpen) CloseFeed(); else if (GitOpen) CloseGit(); else if (NotesOpen) CloseNotes(); else if (_drawerOpen) Drawer(false); else if (_search.Text != "") _search.Text = ""; e.Handled = true; }
             };
             InitMouse();   // the mouse's back / forward buttons and side wheel (HubWindow.Mouse.cs)
+            _scroll.PreviewMouseWheel += (s, e) => { if (Keyboard.Modifiers != ModifierKeys.Control) return; Nudge(true, Math.Sign(e.Delta) * 0.05); e.Handled = true; };   // CARD slider by wheel
+            ApplyScale();
             StateChanged += (s, e) => { Visuals.SetMinimized(WindowState == WindowState.Minimized); _maxBtn?.InvalidateVisual(); _root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0); };
             Activated += (s, e) => { if ((DateTime.Now - _board.LastScan).TotalSeconds > 20 && !_board.Scanning) _board.RefreshGit(); };
             Closing += (s, e) => CloseDoc();   // unsaved edits in an open document are saved
@@ -167,9 +172,17 @@ namespace Atlas
             g.Children.Add(brand);
             // live stats
             _stats.Margin = new Thickness(36, 0, 0, 0); _stats.HorizontalAlignment = HorizontalAlignment.Left;
-            Grid.SetColumn(_stats, 1); g.Children.Add(_stats);
+            var statsCell = new Border { Child = _stats, ClipToBounds = true, Background = Brushes.Transparent };   // 2.24: a tight header drops stats from the right, never overlaps
+            statsCell.SizeChanged += (s, e) => FitStats(e.NewSize.Width);
+            _statsCell = statsCell;
+            Grid.SetColumn(statsCell, 1); g.Children.Add(statsCell);
             // search + tools
             var tools = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            _tune = new Tune(
+                new Tune.Bar { Label = "UI", Name = "UI", Min = 0.8, Max = 1.35, Def = 1, Get = () => Prefs.Value.UiScale, Set = v => { Prefs.Value.UiScale = v; ApplyScale(); } },
+                new Tune.Bar { Label = "CRD", Name = "CARDS", Min = 0.7, Max = 1.5, Def = 1, Get = () => Prefs.Value.CardScale, Set = v => { Prefs.Value.CardScale = v; ApplyScale(); } })
+            { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 12, 0) };
+            tools.Children.Add(_tune);       // 2.24: size sliders (Tune.cs)
             tools.Children.Add(_workChip);   // "2 HELPERS" while plugins keep something running
             tools.Children.Add(_updateChip); // "UPDATE 1.1.0 → 1.2.0" when the Atlas repo is ahead of this copy
             var sg = new Grid { Width = 280, Height = 36, Margin = new Thickness(0, 0, 10, 0) };
@@ -199,7 +212,44 @@ namespace Atlas
             return g;
         }
 
+        private Tune _tune;
+        private readonly ScaleTransform _uiScale = new ScaleTransform(1, 1), _cardScale = new ScaleTransform(1, 1);
+
+        /// <summary>The two sliders: UI zooms everything in the window, CARD the card field (Fit works in its units).</summary>
+        private void ApplyScale()
+        {
+            double ui = Math.Clamp(Prefs.Value.UiScale <= 0 ? 1 : Prefs.Value.UiScale, 0.8, 1.35), cd = Math.Clamp(Prefs.Value.CardScale <= 0 ? 1 : Prefs.Value.CardScale, 0.7, 1.5);
+            _uiScale.ScaleX = _uiScale.ScaleY = ui; _cardScale.ScaleX = _cardScale.ScaleY = cd;
+            _root.LayoutTransform = Math.Abs(ui - 1) < 0.001 ? Transform.Identity : _uiScale;
+            _cards.LayoutTransform = Math.Abs(cd - 1) < 0.001 ? Transform.Identity : _cardScale;
+            Fit();
+        }
+
+        /// <summary>Snapshots only: set both sliders without saving them (snapshots never write settings).</summary>
+        internal void ScaleForSnapshot(double ui, double card) { Prefs.Value.UiScale = ui; Prefs.Value.CardScale = card; ApplyScale(); _tune?.InvalidateVisual(); }
+
+        private void Nudge(bool card, double by)
+        {
+            Prefs.Save(p => { if (card) p.CardScale = Math.Round(by == 0 ? 1 : Math.Clamp(p.CardScale + by, 0.7, 1.5), 3); else p.UiScale = Math.Round(by == 0 ? 1 : Math.Clamp(p.UiScale + by, 0.8, 1.35), 3); });
+            ApplyScale(); _tune?.Changed();
+            Say((card ? "CARDS " + (int)Math.Round(Prefs.Value.CardScale * 100) : "UI " + (int)Math.Round(Prefs.Value.UiScale * 100)) + "%");
+        }
+
         private void ToggleMax() => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+        private Border _statsCell;
+
+        /// <summary>Show as many stats as fit in their cell, left first.</summary>
+        private void FitStats(double avail)
+        {
+            double x = _stats.Margin.Left;
+            foreach (UIElement c in _stats.Children)
+            {
+                c.Visibility = Visibility.Visible; c.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                x += c.DesiredSize.Width;
+                if (x > avail) c.Visibility = Visibility.Hidden;
+            }
+        }
 
         private void Stats()
         {
@@ -219,6 +269,7 @@ namespace Atlas
             S(pull.ToString("00"), "TO PULL", pull > 0 ? "CzAccentBrush" : "CzTextDimBrush");
             S(push.ToString("00"), "TO PUSH", push > 0 ? "CzSelectBrush" : "CzTextDimBrush");
             S(week.ToString("000"), "COMMITS  //  7 DAYS", "CzAccentBrush");
+            if (_statsCell != null) FitStats(_statsCell.ActualWidth);
         }
 
         // ================================================================== cards
@@ -248,6 +299,7 @@ namespace Atlas
         private void Fit()
         {
             double avail = (_scroll.ViewportWidth > 0 ? _scroll.ViewportWidth : _scroll.ActualWidth - 10) - _cards.Margin.Left - _cards.Margin.Right - 2;
+            avail /= _cardScale.ScaleX;   // the CARD slider: the row is measured in the cards' own (scaled) units
             if (avail < 100) return;
             int cols = Math.Max(1, (int)(avail / (ProjectCard.W + 18)));
             double w = Math.Floor(avail / cols) - 18;

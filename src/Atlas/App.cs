@@ -155,6 +155,11 @@ namespace Atlas
             w.GitHubSettingsForSnapshot();   // Settings → GitHub and Atlas agent
             await System.Threading.Tasks.Task.Delay(1200);
             Save(w, Path.Combine(dir, "atlas-settings-github.png"));
+            w.ScaleForSnapshot(1.15, 0.8);   // 2.24: the size sliders off "as designed" (UI 115%, cards 80%)
+            w.TabForSnapshot("lab", "software");
+            await System.Threading.Tasks.Task.Delay(1200);
+            Save(w, Path.Combine(dir, "atlas-scaled.png"));
+            w.ScaleForSnapshot(1, 1);
             var orb = HubWindow.OrbForSnapshot();   // 2.22: the logo's power orb, on its own (a popup isn't in the window's picture)
             var holder = new System.Windows.Controls.Border { Child = orb, Background = (Brush)Current.TryFindResource("CzBg0Brush") };
             holder.Measure(new Size(orb.Width, orb.Height)); holder.Arrange(new Rect(0, 0, orb.Width, orb.Height)); holder.UpdateLayout();

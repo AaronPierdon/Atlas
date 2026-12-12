@@ -47,8 +47,9 @@ namespace Atlas
             _dialogHost.Children.Clear();
             var veil = new Rectangle { Fill = Brushes.Black, Opacity = 0 };
             _dialogHost.Children.Add(veil);
-            double w = Math.Min(Math.Max(width, 760), Math.Max(width, ActualWidth - 96));
-            var panel = new Grid { Width = w, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, MaxHeight = Math.Max(300, ActualHeight * 0.86), Margin = new Thickness(0, 0, 0, 10) };
+            double sw = ActualWidth / _uiScale.ScaleX, sh = ActualHeight / _uiScale.ScaleY;   // in the UI slider's units (2.24)
+            double w = Math.Min(Math.Max(width, 760), Math.Max(width, sw - 96));
+            var panel = new Grid { Width = w, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, MaxHeight = Math.Max(300, sh * 0.86), Margin = new Thickness(0, 0, 0, 10) };
             var lift = new TranslateTransform(); panel.RenderTransform = lift;
             panel.Children.Add(new Glass { Cut = 14, Solid = true });
             var edge = new Rectangle { Height = 2, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(18, 0, 18, 0), IsHitTestVisible = false };
@@ -88,7 +89,7 @@ namespace Atlas
             if (Cz.Still) { veil.Opacity = 0.55; return parts; }
             veil.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 0.55, TimeSpan.FromMilliseconds(220)));
             panel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
-            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(Math.Max(260, ActualHeight * 0.5), 0, TimeSpan.FromMilliseconds(380)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            lift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(Math.Max(260, sh * 0.5), 0, TimeSpan.FromMilliseconds(380)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
             return parts;
         }
 
