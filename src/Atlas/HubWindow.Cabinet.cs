@@ -169,6 +169,7 @@ namespace Atlas
             _paneScroll.Visibility = cards || browse ? Visibility.Collapsed : Visibility.Visible;
             ShowDocuments(browse);
             if (!cards && !browse) BuildPane();
+            PlaceInfo();   // 2.25: the info pane shows on the Lab's card tabs and GROUPS
         }
 
         private void BuildPane()

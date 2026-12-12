@@ -215,7 +215,11 @@ namespace Atlas
         {
             var card = new Border { Width = 460, Margin = new Thickness(0, 0, 14, 14), Padding = new Thickness(16, 12, 16, 12), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3) };
             card.SetResourceReference(Border.BackgroundProperty, "CzPanelBrush");
-            card.SetResourceReference(Border.BorderBrushProperty, "CzEdgeBrush");
+            bool picked = _selection.GroupId == g.Id;   // 2.25: a click on the card selects the group for the info pane
+            card.SetResourceReference(Border.BorderBrushProperty, picked ? "CzSelectBrush" : "CzEdgeBrush");
+            if (picked) { card.BorderThickness = new Thickness(1.6); Cz.Glow(card, Cz.T.Select, 16, 0.5); }
+            card.Cursor = Cursors.Hand; card.ToolTip = "CLICK: THE GROUP IN THE INFO PANE";
+            card.MouseLeftButtonUp += (s, e) => { if (e.Handled || Cz.IsInteractive(e.OriginalSource as DependencyObject, card)) return; e.Handled = true; if (picked) _selection.Clear(); else _selection.PickGroup(g.Id); };
             var sp = new StackPanel();
             var head = new StackPanel { Orientation = Orientation.Horizontal };
             head.Children.Add(Cz.Icon("", 16, "CzAccentBrush").Also(i => { i.VerticalAlignment = VerticalAlignment.Center; i.Margin = new Thickness(0, 0, 10, 0); }));
@@ -235,7 +239,7 @@ namespace Atlas
                 var t = Cz.Mono((LabTypes.LabelOf(m.Type) ?? m.Type).ToUpperInvariant() + (m.IsCode ? "  ·  CODE" : ""), 9, "CzTextFaintBrush"); t.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(t, 2); row.Children.Add(t);
                 var mm = m;
                 row.ToolTip = m.Folder;
-                row.MouseLeftButtonUp += (s, e) => OpenLabFolder(mm);
+                row.MouseLeftButtonUp += (s, e) => { e.Handled = true; OpenLabFolder(mm); };
                 row.MouseRightButtonUp += (s, e) =>
                 {
                     new CzMenu { Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint }.Show(row, mm.Name.ToUpperInvariant(), new List<CzMenu.Item>

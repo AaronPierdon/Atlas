@@ -83,6 +83,10 @@ The app never references a plugin or Nexus. Plugins only see the SDK.
 | `HubWindow.LabV2` | `HubWindow.LabV2.cs` | the LAB / CODE tabs and filter, the LAB chip and menu, Add to The Lab, Break the GitHub link, GET, `AutoSync` |
 | `HubWindow.AddProject` | `HubWindow.AddProject.cs` | ADD PROJECT: the one dialog for every type; the required TYPE tag; SOFTWARE runs `LabCreate` + `LabV2.AddRepo` + the hand-off, the rest `LabV2.NewProject` |
 | `HubWindow.Orb`, `PowerOrb`, `TextMenus` | `HubWindow.Orb.cs` | the logo's right-click: title glitch, reactor burst, the oval power orb (POWER OFF, TRAY, RESTART); text boxes' right-click as a `CzMenu` in every window |
+| `ActivityIndex`, `ActivityData`, `Selection` | `Activity.cs` | a project's year per day (commits yours / all, files, notes, syncs), cached 15 min; the selection rules (one, many, group) |
+| `Deck`, `RegionFrame`, `MicroRuler`, `SegmentSplit`, `PipRow`, `LevelBar`, `PillRail`, `MosaicHandle`, `MiniChip`, `ActivityMatrix` | `Deck.cs` | the deck's drawn pieces and the matrix (grid, strata, comb) |
+| `HubWindow.Deck` | `HubWindow.Deck.cs` | BuildTabBar's panels wrapped into regions; top rows or the side bar; FLIP |
+| `HubWindow.InfoPane`, `SelectRim` | `HubWindow.InfoPane.cs` | selection from card clicks, the pane (who, metrics, matrix, share), docking, GitHub's calendar, the rim adorner |
 | `Tune` | `Tune.cs` | the header's size sliders (UI zooms `_root`, CRD scales `_cards`; `Fit` measures in card units) |
 | `PluginHost` | `Plugins.cs` | loads plugins, implements `IAtlasHost` |
 | `ThemeService`, `Cz` | `Theme.cs`, `Controls.cs` | theme roles as `Cz*` resources; the drawn controls (Glass, CzButton, Chip, CzMenu…) |

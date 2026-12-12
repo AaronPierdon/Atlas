@@ -3,6 +3,16 @@
 What Atlas does for Aaron, in plain words. How it's built is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Direction
+**The deck** (2.25, contract `docs/design/DECK.md`): the button rows are three regions told apart without borders:
+NAV·01 (accent: moves you), FLT·02 (select: what you see, with a shown/total level bar), OPS·03 (warn: acts), each
+with its tag, a micro-number ruler with a light running through it, two corner brackets, a floor light and pips;
+lit cell columns split them. **FLIP** (header) swaps the rows for a fixed side bar with a pill rail. The **info
+pane** (bottom, right or off: the header's pane button, or the mosaic in the footer) tells the story of what's
+selected: click a card, Ctrl / Shift-click or MULTI-SELECT for several, a group card under GROUPS, Esc clears,
+nothing = the whole tab. Commits (with a tiny YOURS | GLOBAL switch), active days, streaks, files touched, notes,
+last active; an activity matrix of Atlas's own data (commits, files written, dated notes, OneDrive saves; GitHub's
+account calendar as a fifth layer) as a grid, strata or honeycomb; each project's share of the work.
+
 **Polish, 2.22 – 2.24** (2026-12-12): right-click the ATLAS logo for the **power orb** (the title glitches and flares,
 the reactor spins up, an oval unfolds: POWER OFF in the middle, a second click when helpers are running; TRAY and
 RESTART on its sides). The **tray icon is always there**; its menu ends with *Power off Atlas*. **No native menus**:

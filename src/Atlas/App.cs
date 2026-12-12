@@ -111,6 +111,16 @@ namespace Atlas
                 await System.Threading.Tasks.Task.Delay(tab == "atlas" ? 25000 : 900);   // Atlas indexes every home first
                 Save(w, Path.Combine(dir, "atlas-" + file + ".png"));
             }
+            // 2.25 (chunk S): the deck in each layout, the info pane docked each way, each kind of selection
+            bool firstDeck = true;
+            foreach (var (layout, pane, sel, sub, file) in new[] { ("top", "bottom", "one", "software", "deck-top-bottom-one"), ("top", "right", "many", "software", "deck-top-right-many"), ("side", "bottom", "none", "all", "deck-side-bottom-board"), ("side", "right", "one", "software", "deck-side-right-one"), ("top", "bottom", "group", "groups", "deck-top-bottom-group"), ("side", "off", "none", "software", "deck-side-off") })
+            {
+                w.TabForSnapshot("lab", sub); w.DeckForSnapshot(layout, pane, sel);
+                await System.Threading.Tasks.Task.Delay(firstDeck ? 9000 : 2500);   // the first reads every project's year (cached after)
+                firstDeck = false;
+                Save(w, Path.Combine(dir, "atlas-" + file + ".png"));
+            }
+            w.DeckForSnapshot("top", "bottom", "none");
             w.TabForSnapshot("cabinet", "files"); w.BrowseForSnapshot();   // FILES: a card opened (the Lab), Atlas's rail only
             await System.Threading.Tasks.Task.Delay(1600);
             Save(w, Path.Combine(dir, "atlas-codex-files-browse.png"));

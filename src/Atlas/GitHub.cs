@@ -69,6 +69,22 @@ namespace Atlas
             return JsonDocument.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
         }
 
+        /// <summary>2.25 (DECK.md R82): the signed-in account's own contribution calendar (GitHub's green squares), day →
+        /// count. Never opens a sign-in window: no quiet sign-in on this PC → null.</summary>
+        public static async Task<Dictionary<DateTime, int>> Calendar()
+        {
+            if (!await SignedInQuiet()) return null;
+            const string q = "query { viewer { contributionsCollection { contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }";
+            using var d = await Call(HttpMethod.Post, "graphql", new { query = q });
+            var map = new Dictionary<DateTime, int>();
+            var weeks = d.RootElement.GetProperty("data").GetProperty("viewer").GetProperty("contributionsCollection").GetProperty("contributionCalendar").GetProperty("weeks");
+            foreach (var w in weeks.EnumerateArray())
+                foreach (var day in w.GetProperty("contributionDays").EnumerateArray())
+                    if (DateTime.TryParse(day.GetProperty("date").GetString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var dt))
+                        map[dt.Date] = day.GetProperty("contributionCount").GetInt32();
+            return map;
+        }
+
         /// <summary>Who's signed in (login), or an exception saying why not.</summary>
         public static async Task<string> Login()
         {

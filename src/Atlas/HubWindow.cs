@@ -46,20 +46,24 @@ namespace Atlas
             Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/catalyzer.ico"));
 
             _root.Children.Add(_backHost);
-            var body = new Grid { Margin = new Thickness(0, 0, 0, 0) };
+            var body = _body = new Grid { Margin = new Thickness(0, 0, 0, 0) };
+            // 2.25 (chunk S): rows header · top deck · main · bottom info pane · footer; columns side bar · content · right pane
             body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(92) });
-            body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });   // LAB | CODE
+            body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             body.RowDefinitions.Add(new RowDefinition());
+            body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             body.RowDefinitions.Add(new RowDefinition { Height = new GridLength(30) });
-            body.Children.Add(Header(out _title));
+            body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            body.ColumnDefinitions.Add(new ColumnDefinition());
+            body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var header = Header(out _title); Grid.SetColumnSpan(header, 3); body.Children.Add(header);
             _scroll.Content = _cards;
             _scroll.SizeChanged += (s, e) => Fit();
             _scroll.ScrollChanged += (s, e) => { if (e.ViewportWidthChange != 0) Fit(); };   // the scroll bar arriving narrows the row
-            Grid.SetRow(_tabBar, 1); body.Children.Add(_tabBar);
-            Grid.SetRow(_scroll, 2); body.Children.Add(_scroll); var pick = BuildPick(); Grid.SetRow(pick, 2); body.Children.Add(pick);   // SOFTWARE with no filter on
-            Grid.SetRow(_paneScroll, 2); body.Children.Add(_paneScroll);
-            var browseLayer = MakeBrowseLayer(); Grid.SetRow(browseLayer, 2); body.Children.Add(browseLayer);   // CODEX → DOCUMENTS
-            var docLayer = MakeDocLayer(); Grid.SetRow(docLayer, 2); body.Children.Add(docLayer);   // a document open inside Atlas   // the File Cabinet and The Warehouse
+            Grid.SetRow(_tabBar, 1); Grid.SetColumnSpan(_tabBar, 3); body.Children.Add(_tabBar);   // the deck; PlaceDeck moves it (HubWindow.Deck.cs)
+            var pick = BuildPick(); var browseLayer = MakeBrowseLayer(); var docLayer = MakeDocLayer();
+            foreach (var e in new UIElement[] { _scroll, pick, _paneScroll, browseLayer, docLayer }) { Grid.SetRow(e, 2); Grid.SetColumn(e, 1); body.Children.Add(e); }   // cards · SOFTWARE's question · lists · CODEX browser · an open document
+            body.Children.Add(_infoHost);   // the info pane; PlaceInfo docks it (HubWindow.InfoPane.cs)
             body.Children.Add(Footer());
             _root.Children.Add(body);
             _root.Children.Add(Rim());
@@ -88,7 +92,7 @@ namespace Atlas
                 else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.OemPlus or Key.Add) { Nudge(false, 0.05); e.Handled = true; }
                 else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.OemMinus or Key.Subtract) { Nudge(false, -0.05); e.Handled = true; }
                 else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.D0 or Key.NumPad0) { Nudge(false, 0); e.Handled = true; }
-                else if (e.Key == Key.Escape) { if (OrbOpen) CloseOrb(); else if (_noteEditCancel != null) _noteEditCancel(); else if (DialogOpen) _dialogEsc?.Invoke(); else if (PromptOpen) ClosePrompt(); else if (GitHubOpen) CloseGitHub(); else if (FeedOpen) CloseFeed(); else if (GitOpen) CloseGit(); else if (NotesOpen) CloseNotes(); else if (_drawerOpen) Drawer(false); else if (_search.Text != "") _search.Text = ""; e.Handled = true; }
+                else if (e.Key == Key.Escape) { if (OrbOpen) CloseOrb(); else if (_noteEditCancel != null) _noteEditCancel(); else if (DialogOpen) _dialogEsc?.Invoke(); else if (PromptOpen) ClosePrompt(); else if (GitHubOpen) CloseGitHub(); else if (FeedOpen) CloseFeed(); else if (GitOpen) CloseGit(); else if (NotesOpen) CloseNotes(); else if (_drawerOpen) Drawer(false); else if (_selection.Now != Selection.Kind.None) _selection.Clear(); else if (_search.Text != "") _search.Text = ""; e.Handled = true; }
             };
             InitMouse();   // the mouse's back / forward buttons and side wheel (HubWindow.Mouse.cs)
             _scroll.PreviewMouseWheel += (s, e) => { if (Keyboard.Modifiers != ModifierKeys.Control) return; Nudge(true, Math.Sign(e.Delta) * 0.05); e.Handled = true; };   // CARD slider by wheel
@@ -115,6 +119,8 @@ namespace Atlas
             InitLabV2();
             InitRemote();
             InitGitHubSetup();
+            InitDeck();   // 2.25: the regions and the flip (HubWindow.Deck.cs)
+            InitInfo();   // 2.25: selection and the info pane (HubWindow.InfoPane.cs)
             InitMachines();   // this computer's status file, and everyone's on Atlas Home (HubWindow.Machines.cs)   // the GitHub defaults slide-up, once (HubWindow.GitHubLab.cs)
             Loaded += (s, e) =>
             {
@@ -183,6 +189,8 @@ namespace Atlas
                 new Tune.Bar { Label = "CRD", Name = "CARDS", Min = 0.7, Max = 1.5, Def = 1, Get = () => Prefs.Value.CardScale, Set = v => { Prefs.Value.CardScale = v; ApplyScale(); } })
             { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 4, 12, 0) };
             tools.Children.Add(_tune);       // 2.24: size sliders (Tune.cs)
+            tools.Children.Add(new CzIconButton("\uE8AB", Flip, "FLIP  //  THE BUTTON ROWS ON TOP ↔ A SIDE BAR"));   // 2.25 (HubWindow.Deck.cs)
+            tools.Children.Add(new CzIconButton("\uE8A0", CyclePane, "INFO PANE  //  BOTTOM → RIGHT → OFF  (THE MOSAIC BOTTOM RIGHT HIDES IT)") { Margin = new Thickness(0, 0, 10, 0) });
             tools.Children.Add(_workChip);   // "2 HELPERS" while plugins keep something running
             tools.Children.Add(_updateChip); // "UPDATE 1.1.0 → 1.2.0" when the Atlas repo is ahead of this copy
             var sg = new Grid { Width = 280, Height = 36, Margin = new Thickness(0, 0, 10, 0) };
@@ -309,14 +317,16 @@ namespace Atlas
         private void Filter()
         {
             var q = _search.Text.Trim();
-            int shown = 0;
+            int shown = 0, onTab = 0;
             foreach (var (p, c) in _cardOf)
             {
+                if (OnTab(p)) onTab++;
                 bool hit = q == "" || p.Name.Contains(q, StringComparison.OrdinalIgnoreCase) || (p.Description ?? "").Contains(q, StringComparison.OrdinalIgnoreCase) || (p.Git.Branch ?? "").Contains(q, StringComparison.OrdinalIgnoreCase);
                 hit = hit && OnTab(p);
                 c.Visibility = hit ? Visibility.Visible : Visibility.Collapsed;
                 if (hit) shown++;
             }
+            _level.Set(shown, onTab);   // FLT·02's level bar: shown of what's on the tab
             if (_board.Items.Count > 0) TabEmpty(shown);
             if (Tab != "lab" && _paneScroll.Visibility == Visibility.Visible) BuildPane();   // search filters the lists too
         }
@@ -376,18 +386,19 @@ namespace Atlas
 
         private UIElement Footer()
         {
-            var g = new Grid { Margin = new Thickness(24, 0, 18, 6) };
-            g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var g = new Grid { Margin = new Thickness(24, 0, 18, 4) };
+            g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var line = new Rectangle { Height = 1, VerticalAlignment = VerticalAlignment.Top };
             line.SetResourceReference(Shape.FillProperty, "CzLineBrush");
-            Grid.SetColumnSpan(line, 2); g.Children.Add(line);
+            Grid.SetColumnSpan(line, 3); g.Children.Add(line);
+            Grid.SetColumn(_mosaic, 1); g.Children.Add(_mosaic);   // 2.25: the info pane's handle
             var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             _footLed.Margin = new Thickness(0, 0, 10, 0); _footLed.VerticalAlignment = VerticalAlignment.Center;
             left.Children.Add(_footLed); left.Children.Add(_footer);
             g.Children.Add(left);
             _footerRight.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(_footerRight, 1); g.Children.Add(_footerRight);
-            Grid.SetRow(g, 3);   // 2.0.0: the tab bar is row 1
+            Grid.SetColumn(_footerRight, 2); g.Children.Add(_footerRight);
+            Grid.SetRow(g, 4); Grid.SetColumnSpan(g, 3);   // 2.25: rows header · deck · main · pane · footer
             return g;
         }
 

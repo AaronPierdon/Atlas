@@ -14,19 +14,9 @@ the local repo is where work happens, GitHub is only for publishing. Nothing ent
 - **The spec wins:** where an older chunk below disagrees with `docs/design/LAB.md`, the spec is right.
 
 ## Now
-### S — The deck: regions, the flip, the info pane (Aaron, 2026-12-12; contract `docs/design/DECK.md`)
-Aaron: "I need to get used to using this and polishing it before building more", so these come in small, usable
-steps, each one shipped on its own. Demos: the Claude canvas *Atlas deck redesign demos*.
-- **R77 Region accents** on today's rows: tags, micro-rulers, corner brackets, pip rows, level bar, segment
-  splits; theme roles only. No layout change. Size: S–M
-- **R78 The flip**: TOP rows ↔ SIDE bar with the pill rail, saved. Size: M
-- **R79 The activity index**: commits, files, notes, syncs per day for 365 days, cached, incremental, tested. Size: M
-- **R80 Selection + the info pane**: single / multi (Ctrl / Shift, MULTI-SELECT) / group, bottom / right / off, the
-  mosaic handle, metrics and share of the work. Size: M–L
-- **R81 Matrix modes**: Strata and Comb beside Grid. Size: S
-- **R82 GitHub's calendar overlay** (optional, after R79). Size: S
-- Fits this iteration from older chunks: **R6 drag to reorder cards** (selection makes dragging natural), **R9 project
-  groups** (a group card is what GROUP selection selects), and later **R56 distinct cards per type**.
+### T — The cards (Aaron, 2026-12-12: "we're gonna redesign, we're gonna improve the cards", next)
+- Chunk S (the deck, 2.25.0) shipped without touching the cards. Their redesign is next; ideas so far: GitHub's
+  calendar on the card (DECK.md answer 5), R56 distinct cards per type, R6 drag to reorder. Aaron starts it.
 
 ### O — The spec's Later list (after Aaron's test of 2.0.x), in the order Aaron picks
 - **R52 The Unsorted sorter** (first): any `↓ Unsorted` folder (Bitwig and FL Studio save there; copy anything

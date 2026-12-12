@@ -3,7 +3,17 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-12: polish (Atlas 2.22.0 – 2.24.0) and the deck demos
+## Last session — 2026-12-12 (2): the deck (Atlas 2.25.0, chunk S)
+- Aaron's answers locked DECK.md: Grid default, selection drives only the pane, fixed side bar, a tiny YOURS | GLOBAL
+  switch for commits, GitHub's calendar in the pane. Cards untouched (their redesign is next: ROADMAP chunk T).
+- Built: `Activity.cs` (index + `Selection`), `Deck.cs` (drawn pieces + `ActivityMatrix`), `HubWindow.Deck.cs`
+  (regions, FLIP, side bar), `HubWindow.InfoPane.cs` (selection, pane, rim adorner), `GitHub.Calendar`. Body grid is
+  now rows header · deck · main · pane · footer, columns side bar · content · right pane. 146 tests (+6).
+- Snapshots: `atlas-deck-*.png` (top / side × bottom / right / off; one, many, group, none). Fixed on the way: the
+  level bar must leave its old region before each rebuild.
+- **Not installed**: Aaron installs it (UPDATE restarts Atlas).
+
+## Earlier — 2026-12-12: polish (Atlas 2.22.0 – 2.24.0) and the deck demos
 - **Checked first:** builds clean (warnings only in Nexus.Kit), 140 tests, the runtime log clean. Fixed: the tray menu
   opened off to the side on a scaled screen; the tests wrote their temp Lab folders into the app's log (now
   `test-log.txt`, a module initializer in the tests).
@@ -134,9 +144,8 @@ the lists true. History is in git, not here.
 - **Aaron's test so far:** MAWP added to The Lab (ONEDRIVE + GITHUB, IN STEP), his old files copied in.
 
 ## Next
-0. Aaron uses 2.24 for a while (career training first; he said polish before building more). His answers to the
-   five open questions at the end of `docs/design/DECK.md` lock the deck; then chunk S from R77, one small release
-   at a time.
+0. Aaron installs 2.25 and uses it. Next is chunk T, the cards' redesign, when he starts it (he had a card-click idea
+   he'll bring then).
 1. Aaron finishes migrating and cleaning his folders; he jots friction in NOTES instead of solving it.
 2. The rest of the acceptance test when he's ready: a laptop GET → commit → push → the PC pulls; Break the GitHub
    link on a small repo; New Lab project MOSS.

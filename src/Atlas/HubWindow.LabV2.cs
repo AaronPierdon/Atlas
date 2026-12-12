@@ -19,7 +19,7 @@ namespace Atlas
     {
         private static readonly object _labLock = new object();
         private static List<LabV2.Item> _labItems = new List<LabV2.Item>();
-        private readonly WrapPanel _tabBar = new WrapPanel { Margin = new Thickness(28, 2, 28, 4), VerticalAlignment = VerticalAlignment.Center };
+        private readonly Grid _tabBar = new Grid();   // 2.25: the deck (HubWindow.Deck.cs)
         private readonly TextBlock _tabEmpty = Cz.Text("", 13.5, "CzTextFaintBrush");
 
         private static List<LabV2.Item> LabItems { get { lock (_labLock) return _labItems.ToList(); } }
@@ -104,28 +104,18 @@ namespace Atlas
 
         private void BuildTabBar()
         {
-            _tabBar.Children.Clear();
-            // the main tabs on the left; the filters wrap in their own column, so a narrow window puts the overflow
-            // under the first filter, not under the HOME button (Aaron, 2026-12-06)
-            var head = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
-            var subs = new WrapPanel { VerticalAlignment = VerticalAlignment.Top };
-            var row = new Grid();
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            Grid.SetColumn(subs, 1); row.Children.Add(head); row.Children.Add(subs);
-            // CATALYZER's own tools sit on a second line under the main tabs, on the left
+            // 2.25: three panels, wrapped into the deck's regions at the end (HubWindow.Deck.cs)
+            var head = new WrapPanel();
+            var subs = new WrapPanel();
             var tools = new WrapPanel();
-            var stack = new StackPanel(); stack.Children.Add(row); stack.Children.Add(tools);
-            _tabBar.Children.Add(stack);
+            int subCount = 0, subLit = -1;
             void Main(string id, string label, string glyph, string tip) => head.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; Prefs.Save(x => x.Tab = id); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: Tab == id, height: 30, tip: tip) { Margin = new Thickness(0, 0, 8, 6) });
-            void Sep(Panel to = null) => (to ?? subs).Children.Add(Cz.Mono("  │  ", 12, "CzTextFaintBrush").Also(t => { t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(4, 0, 4, 6); }));
-            void Sub(string label, bool on, Action pick, string glyph = null) => subs.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; pick(); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: on, height: 26) { Margin = new Thickness(0, 2, 6, 6) });
+            void Sub(string label, bool on, Action pick, string glyph = null) { if (on) subLit = subCount; subCount++; subs.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; pick(); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: on, height: 26) { Margin = new Thickness(0, 2, 6, 6) }); }
             // Atlas, the front end to Me (2026-12-06): ATLAS · CODEX · CATALYZER (its LAB, SOFTWARE for code) · WAREHOUSE
             Main("atlas", null, "\uE909", "HOME  //  FIND ANYTHING  ·  BROWSE  ·  STORAGE HEALTH");   // icon only: the home button
             Main("cabinet", "CODEX", "\uE8F1", "IDEAS, NOTES, LISTS (THE FILE CABINET)");
             Main("lab", "CATALYZER", "\uE8B7", "THE LAB: PROJECTS OF EVERY TYPE  //  SOFTWARE: EVERY SOFTWARE PROJECT ON THIS PC");
             Main("warehouse", "WAREHOUSE", "\uE7B8", "FINISHED WORK AND RELEASES");
-            Sep(head);
             if (Tab == "atlas") { }
             else if (Tab == "cabinet")
             {
@@ -157,6 +147,7 @@ namespace Atlas
                 tools.Children.Add(new CzButton("ADD PROJECT", AddProject, "\uE710", primary: true, height: 26, tip: "ANY TYPE: SOFTWARE, MUSIC, ART...  //  YOU PICK WHAT IT IS") { Margin = new Thickness(0, 2, 6, 6) });
                 if (LabNow.Local() is string lr && Directory.Exists(lr)) tools.Children.Add(new CzButton("OPEN THE LAB", () => PluginHost.I?.OpenFolder(lr), "\uE838", height: 26) { Margin = new Thickness(0, 2, 6, 6) });
             }
+            BuildDeck(head, subs, tools, subCount, subLit);
             ShowTab();
         }
 

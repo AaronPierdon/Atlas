@@ -17,6 +17,6 @@ if (Test-Path $nx) {
 $dir = "$root\_devSpace\snap"; New-Item $dir -ItemType Directory -Force | Out-Null
 Remove-Item "$dir\*.png" -ErrorAction SilentlyContinue
 $p = Start-Process "$bin\Atlas.exe" -ArgumentList '--snapshot', "`"$dir`"" -PassThru -WindowStyle Hidden
-if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Output 'snapshot timed out' }
+if (-not $p.WaitForExit(170000)) { $p.Kill(); Write-Output 'snapshot timed out' }
 Get-ChildItem $dir -Filter *.png | ForEach-Object { Write-Output ("snap " + $_.Name + " " + $_.Length) }
 Get-Content "$env:LOCALAPPDATA\Atlas\log.txt" -Tail 12 -ErrorAction SilentlyContinue

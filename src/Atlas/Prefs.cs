@@ -33,6 +33,14 @@ namespace Atlas
         /// <summary>2.24: the header's size sliders. UI zooms the whole window; CARD scales the card field only.</summary>
         public double UiScale { get; set; } = 1;
         public double CardScale { get; set; } = 1;
+        /// <summary>2.25 (chunk S): the button regions on top or as a side bar; the info pane bottom / right / off; the
+        /// matrix's mode and layers (c commits, f files, n notes, s syncs, g GitHub); commits: mine or all.</summary>
+        public string DeckLayout { get; set; } = "top";
+        public string InfoPane { get; set; } = "bottom";
+        public string InfoPaneLast { get; set; } = "bottom";
+        public string MatrixMode { get; set; } = "grid";
+        public string MatrixLayers { get; set; } = "cfn";
+        public string CommitScope { get; set; } = "mine";
         public bool ReduceMotion { get; set; }
         /// <summary>Visuals on this PC: "full", "balanced", "eco" or "static" (see <see cref="VisualLevel"/>).</summary>
         public string VisualsLocal { get; set; } = "full";

@@ -2,8 +2,8 @@
 
 The contract for Atlas's next look (asked by Aaron 2026-12-12, built in chunk S of ROADMAP). Demos: the Claude
 canvas *Atlas deck redesign demos* (three artboards: the deck, the accent kit, the activity matrix). Where a demo and
-this file disagree, this file wins. Status: **requirements drafted, waiting on Aaron's answers to the open questions
-(end of file); then locked.**
+this file disagree, this file wins. Status: **locked 2026-12-12 and built in 2.25.0** (Aaron's answers are at the end of
+this file).
 
 ## Why
 Three rows of buttons (main tabs, filters, tools) read as one wall. They need telling apart without the old full
@@ -67,9 +67,12 @@ Per project, per day, last 365 days, four counts:
 | FILES | last-write dates in the repo's work tree (not `.git`, `bin`, `obj`, `_devSpace`, `node_modules`) and in its Lab folder; a Lab-only project uses its Lab folder alone |
 | NOTES | dated lines in `docs/NOTES.md` (`- yyyy-mm-dd hh:mm — …`) and the project's Codex notes |
 | SYNCS | Atlas's own log: saves to OneDrive and pushes for that repo |
-- Cached at `%LOCALAPPDATA%\Atlas\activity\<folder hash>.json`, rebuilt off the UI thread, incrementally (only days
-  since the last build). Nothing new to sign in to. Tests against throwaway repos and folders.
-- Later and optional: GitHub's own contribution calendar as an overlay (R82).
+- Two commit counts: **yours** (this PC's `git user.email`) and **global** (everyone's). A tiny YOURS | GLOBAL switch
+  sits beside COMMITS in the info pane.
+- Cached at `%LOCALAPPDATA%\Atlas\activity\<hash>.json` for 15 minutes, rebuilt off the UI thread (at most 40,000
+  files walked per folder). Nothing new to sign in to. Tests against throwaway repos and folders.
+- A fifth layer, **GITHUB · ACCOUNT**: GitHub's own contribution calendar (GraphQL `contributionCalendar`) for the
+  whole signed-in account, not the selection. Only with a quiet GitHub sign-in already on the PC; never opens one.
 
 ## D7 — The matrix control
 - One control, three modes: **Grid** (GitHub's 7 × weeks shape; the default), **Strata** (a strip per layer, a
@@ -90,9 +93,10 @@ Per project, per day, last 365 days, four counts:
 - Tests: the activity index (counts per day, the author filter, incremental rebuild, Lab-only projects), the
   selection rules (click, toggle, group, rescan keeps it).
 
-## Open questions (Aaron)
-1. The matrix's default mode: Grid (recommended: easiest to read), Strata or Comb?
-2. Selection never filters the board (proposed). Or should a multi-selection also narrow the cards?
-3. Side bar: a fixed 270 px, or draggable wider?
-4. COMMITS: only your own (proposed, author filter), or everyone's?
-5. GitHub's own calendar as an overlay (R82): worth it, or Atlas's own data only?
+## Aaron's answers (2026-12-12)
+1. Matrix default: **Grid** (Strata and Comb one click away).
+2. Selection **only drives the info pane**; it never filters the board.
+3. Side bar: **fixed** at 270 px.
+4. Commits: undecided, so **a tiny YOURS | GLOBAL switch** beside COMMITS in the pane (default yours).
+5. GitHub's calendar: **yes**, in the info pane (maybe on the card later, with the cards' own redesign).
+- The cards are **not** touched in this chunk (their redesign comes next); a selected card gets a rim drawn over it.
