@@ -23,6 +23,8 @@ namespace Atlas
         private IDocEditor _docEd;
         private Rectangle _docBack;
         private string _docFile;
+        private CzButton _docWin;
+        private Action<string> _docPop;
 
         /// <summary>Does Atlas open this file itself?</summary>
         internal bool OpensInside(string path) => PluginHost.I?.EditorFor(path) != null;
@@ -47,6 +49,7 @@ namespace Atlas
             ed.Changed += DocStatus;
             ed.Notice += m => Dispatcher.BeginInvoke(new Action(() => DocToast(m)));
             BuildDoc();
+            _docPop = prov.PopOut; _docWin.Visibility = prov.PopOut != null ? Visibility.Visible : Visibility.Collapsed;
             _docHost.Content = ed.View;
             _docTitle.Text = System.IO.Path.GetFileNameWithoutExtension(path).ToUpperInvariant();
             Decode.Play(_docTitle, _docTitle.Text, 0, 0.35);
@@ -62,7 +65,12 @@ namespace Atlas
         {
             var d = System.IO.Path.Combine(dir, "doc-sample"); Directory.CreateDirectory(d);
             string f;
-            if (kind == "pdf")
+            if (kind == "csv")
+            {
+                f = System.IO.Path.Combine(d, "Movies.csv");
+                File.WriteAllText(f, "Title,Year,Rating,Watched,Added,Status,Notes\nArrival,2016,9,yes,2026-11-02,Owned,\"linguistics, aliens\"\nInterstellar,2014,9.5,yes,2026-10-14,Owned,\nDune: Part Two,2024,8.5,yes,2026-12-01,Streaming,rewatch in IMAX\nBlade Runner 2049,2017,9,no,2026-12-08,To get,\nAnnihilation,2018,7.5,no,2026-12-10,To get,\nMoon,2009,8,yes,2026-09-21,Owned,Sam Rockwell\n");
+            }
+            else if (kind == "pdf")
             {
                 f = System.IO.Path.Combine(d, "Field manual.pdf");
                 var s = "BT /F1 26 Tf 60 720 Td (Field Manual) Tj ET BT /F1 12 Tf 60 690 Td 16 TL (Opened inside Atlas, read only.) Tj T* (Ctrl+wheel zooms, Ctrl+0 fits the width.) Tj ET 60 640 m 552 640 l S";
@@ -150,6 +158,9 @@ namespace Atlas
             head.Children.Add(left);
             var bar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             bar.Children.Add(new CzButton("SAVE", SaveDoc, "", height: 28, tip: "CTRL+S") { Margin = new Thickness(0, 0, 6, 0) });
+            // 2.26: detach into the editor's own window (Glyph, Lattice): saved and closed here first, so only one window has it
+            _docWin = new CzButton("WINDOW  ↗", () => { var f = _docFile; var pop = _docPop; if (f == null || pop == null || !CloseDoc()) return; try { pop(f); } catch (Exception ex) { Say("COULDN'T POP IT OUT: " + ex.Message.ToUpperInvariant()); } }, null, height: 28, tip: "ITS OWN WINDOW  //  SAVED AND CLOSED HERE FIRST") { Margin = new Thickness(0, 0, 6, 0) };
+            bar.Children.Add(_docWin);
             bar.Children.Add(new CzButton("OPEN OUTSIDE", () => { var f = _docFile; if (f != null && CloseDoc()) Launch.Shell(f, null); }, "", height: 28, tip: "IN ITS WINDOWS APP") { Margin = new Thickness(0, 0, 6, 0) });
             bar.Children.Add(new CzButton("FOLDER", () => { var f = _docFile; if (f != null) Launch.Shell("explorer.exe", "/select,\"" + f + "\""); }, "", height: 28) { Margin = new Thickness(0, 0, 6, 0) });
             bar.Children.Add(new CzButton("CLOSE", () => CloseDoc(), "", primary: true, height: 28, tip: "ESC  //  SAVES FIRST"));

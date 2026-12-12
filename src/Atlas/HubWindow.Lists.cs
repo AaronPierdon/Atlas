@@ -62,16 +62,24 @@ namespace Atlas
             var line = new System.Windows.Shapes.Rectangle { Height = 1, VerticalAlignment = VerticalAlignment.Bottom, Opacity = 0.5 };
             line.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "CzLineBrush"); Grid.SetColumnSpan(line, 2); g.Children.Add(line);
             g.ToolTip = i.Path;
-            g.MouseLeftButtonUp += (s, a) => { _listOpen = i.Path; _listTab = 0; ShowTab(); };
+            g.MouseLeftButtonUp += (s, a) => OpenList(i.Path);
             g.MouseRightButtonUp += (s, a) => { ListMenu(g, i.Path); a.Handled = true; };
             return g;
+        }
+
+        /// <summary>2.26: a CSV opens in Lattice when the Nexus plugin brings it (a workbook, every type drawn its own way);
+        /// .md lists and Excel workbooks, and every CSV without the plugin, open in Atlas's own list view.</summary>
+        private void OpenList(string path)
+        {
+            if (path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase) && PluginHost.I?.EditorFor(path)?.Name == "Lattice") { OpenDoc(path); return; }
+            _listOpen = path; _listTab = 0; ShowTab();
         }
 
         private void ListMenu(FrameworkElement at, string path)
         {
             var items = new List<CzMenu.Item>
             {
-                new CzMenu.Item { Text = "Open here", Click = () => { _listOpen = path; _listTab = 0; ShowTab(); } },
+                new CzMenu.Item { Text = "Open here", Click = () => OpenList(path) },
                 new CzMenu.Item { Text = path.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase) ? "Open in Excel" : "Open in its app", Click = () => Launch.Shell(path, null) },
                 new CzMenu.Item { Text = "Show in Explorer", Click = () => Launch.Shell("explorer.exe", "/select,\"" + path + "\"") },
             };

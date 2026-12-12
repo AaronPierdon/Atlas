@@ -3,6 +3,12 @@
 What Atlas does for Aaron, in plain words. How it's built is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Direction
+**Tables open in Lattice** (2.26): every CSV (LISTS, FILES, a project's folder) opens inside Atlas in Nexus's Lattice:
+typed columns, sort and filter, edit with undo, a workbook's tables as tabs, MAKE WORKBOOK. It comes with Atlas's
+Nexus plugin (the kit ships inside it), so it's there whether the Nexus app is installed or not; without the plugin,
+Atlas's own list view still opens CSVs. Any open document has **WINDOW ↗**: saved and closed here, then its own window
+(Lattice's app, or Glyph's).
+
 **The deck** (2.25, contract `docs/design/DECK.md`): the button rows are three regions told apart without borders:
 NAV·01 (accent: moves you), FLT·02 (select: what you see, with a shown/total level bar), OPS·03 (warn: acts), each
 with its tag, a micro-number ruler with a light running through it, two corner brackets, a floor light and pips;

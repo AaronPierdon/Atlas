@@ -168,7 +168,8 @@ Keep Live adds to the list by voice); other voice lists go Google Tasks → R62 
 - **R45 Move notebooks into The Lab**: from R44's export, pick notebooks / sections and turn them into Lab projects
   (story frameworks → Literature, business ideas → Business, learning → Records), with a summary to approve first.
   - Size: M
-- **R69 Tables: CSV plus a style file** (Aaron's idea, 2026-12-01; 2.8.0 built the style file, the view and Excel
+- **R69 Tables** (2026-12-12: moved to Nexus as **Lattice**, embedded here; CSV + a Frictionless `datapackage.json` per
+  workbook, the look from the theme, not a style file; its next steps are in Nexus's ROADMAP). Was: **CSV plus a style file** (Aaron's idea, 2026-12-01; 2.8.0 built the style file, the view and Excel
   export / editing through the shared `Data/Sheets.cs`; still to come: inline cell editing, column types and colours
   edited from the view, IMPORT an .xlsx into CSVs): one table per `.csv`; `<name>.csv-style.json`
   beside it holds column types (borrowed from W3C CSVW), widths, number formats, colours, conditional formatting,

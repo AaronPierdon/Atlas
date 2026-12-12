@@ -18,7 +18,7 @@ namespace Atlas.Nexus
         public string Name => "Nexus";
         public string Version => "1.3.0";
         public string Author => "Aaron Pierdon";
-        public string Description => "Follows your live Nexus theme (colours, fonts, glow, backdrop), opens projects in Nexus Explorer, and opens notes, text and PDFs inside Atlas with Glyph.";
+        public string Description => "Follows your live Nexus theme (colours, fonts, glow, backdrop), opens projects in Nexus Explorer, and opens notes, text and PDFs inside Atlas with Glyph, and tables (CSV, workbooks) with Lattice.";
         public int MinApi => 1;
 
         private IAtlasHost _host;
@@ -47,13 +47,17 @@ namespace Atlas.Nexus
         private void AddOpener(IAtlasHost host) =>
             host.AddFolderOpener(this, "Nexus Explorer", path => File.Exists(Path.Combine(NexusPublicApi.InstallFolder, "Nexus.Files.exe")) && NexusPublicApi.OpenFolder(path));
 
-        /// <summary>API 7: notes, text and PDFs open inside Atlas with Glyph (its own method, so an older Atlas never JITs it).</summary>
+        /// <summary>API 7: notes, text and PDFs open inside Atlas with Glyph, tables with Lattice (its own method, so an older Atlas never JITs it).</summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private void AddGlyph(IAtlasHost host)
         {
             var p = GlyphDoc.Provider();
             if (host.ApiVersion >= 8) GlyphDoc.AddPopOut(p);
             host.AddDocEditor(this, p);
+            // 2026-12-12: tables open in Lattice (registered after Glyph: the last one that handles a file wins)
+            var l = LatticeDoc.Provider();
+            if (host.ApiVersion >= 8) LatticeDoc.AddPopOut(l);
+            host.AddDocEditor(this, l);
         }
 
         /// <summary>API 8: Codex → DOCUMENTS gets Nexus Explorer's browser (its own method, so an older Atlas never JITs it).</summary>

@@ -128,7 +128,7 @@ namespace Atlas
             await System.Threading.Tasks.Task.Delay(1200);
             Save(w, Path.Combine(dir, "atlas-settings-codex.png"));
             w.Drawer(false); w.GoFilesHome();
-            foreach (var kind in new[] { "md", "pdf" })   // a document open inside Atlas (Glyph, from the Nexus plugin)
+            foreach (var kind in new[] { "md", "pdf", "csv" })   // 2.26: csv = Lattice, from the Nexus plugin   // a document open inside Atlas (Glyph, from the Nexus plugin)
             {
                 w.DocForSnapshot(dir, kind);
                 await System.Threading.Tasks.Task.Delay(1800);

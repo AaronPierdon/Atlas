@@ -86,6 +86,7 @@ The app never references a plugin or Nexus. Plugins only see the SDK.
 | `ActivityIndex`, `ActivityData`, `Selection` | `Activity.cs` | a project's year per day (commits yours / all, files, notes, syncs), cached 15 min; the selection rules (one, many, group) |
 | `Deck`, `RegionFrame`, `MicroRuler`, `SegmentSplit`, `PipRow`, `LevelBar`, `PillRail`, `MosaicHandle`, `MiniChip`, `ActivityMatrix` | `Deck.cs` | the deck's drawn pieces and the matrix (grid, strata, comb) |
 | `HubWindow.Deck` | `HubWindow.Deck.cs` | BuildTabBar's panels wrapped into regions; top rows or the side bar; FLIP |
+| `LatticeDoc` | `plugins/Atlas.Nexus/LatticeDoc.cs` | CSVs and workbooks inside Atlas through the kit's `LatticeView` (registered after Glyph, so it wins for tables); pop-out = the Lattice app, else the kit's `LatticeWindow` in Atlas's process |
 | `HubWindow.InfoPane`, `SelectRim` | `HubWindow.InfoPane.cs` | selection from card clicks, the pane (who, metrics, matrix, share), docking, GitHub's calendar, the rim adorner |
 | `Tune` | `Tune.cs` | the header's size sliders (UI zooms `_root`, CRD scales `_cards`; `Fit` measures in card units) |
 | `PluginHost` | `Plugins.cs` | loads plugins, implements `IAtlasHost` |
