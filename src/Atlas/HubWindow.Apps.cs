@@ -112,6 +112,21 @@ namespace Atlas
             RunInstall(p);
         }
 
+        /// <summary>Windows PowerShell's own parser on a script: its first error as "line N: message", or null when it reads.</summary>
+        private static string ParseErrors(string script)
+        {
+            try
+            {
+                var cmd = "$e=$null;[void][System.Management.Automation.Language.Parser]::ParseFile('" + script.Replace("'", "''") + "',[ref]$null,[ref]$e);if($e){'line '+$e[0].Extent.StartLineNumber+': '+$e[0].Message}";
+                var psi = new ProcessStartInfo("powershell.exe", "-NoProfile -NonInteractive -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(cmd)))
+                { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                using var pr = Process.Start(psi);
+                var o = pr.StandardOutput.ReadToEnd(); pr.WaitForExit(20000);
+                return string.IsNullOrWhiteSpace(o) ? null : o.Trim().ToLowerInvariant();
+            }
+            catch { return null; }
+        }
+
         /// <summary>The app's tools\install.ps1, hidden, its own process, logged to %LOCALAPPDATA%\Atlas\installs.</summary>
         private void RunInstall(Project p)
         {
@@ -130,13 +145,23 @@ namespace Atlas
                 var psi = new ProcessStartInfo("powershell.exe", args)
                 { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = p.Folder };
                 var run = new InstallRun { Log = log };
+                // 2.26.1: the log starts with Atlas's own line, so a script that dies before it can log (a syntax error)
+                // is never reported with an old log from another day
+                File.WriteAllText(log, "Atlas started " + a.Install + " at " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + Environment.NewLine);
+                var stamp = File.GetLastWriteTimeUtc(log);
                 var pr = new Process { StartInfo = psi, EnableRaisingEvents = true };
                 pr.Exited += (s, e) => Dispatcher.BeginInvoke(new Action(() =>
                 {
                     try { run.Code = pr.ExitCode; } catch { run.Code = -1; }
                     run.Ended = DateTime.Now;
                     _appOf.Remove(p.Folder);
-                    Log.Write(p.Name + (run.Code == 0 ? ": installed" : ": install failed (exit " + run.Code + "), see " + log), show: true);
+                    if (run.Code != 0 && File.Exists(log) && File.GetLastWriteTimeUtc(log) <= stamp)
+                    {
+                        var why = ParseErrors(a.Install);
+                        try { File.AppendAllText(log, "The script never started (it wrote nothing)." + (why != null ? " PowerShell can't read it: " + why : "") + Environment.NewLine); } catch { }
+                        Log.Write(p.Name + ": install didn't start" + (why != null ? ": tools\\install.ps1 has an error, " + why : " (exit " + run.Code + ")") + "  //  nothing was installed", show: true);
+                    }
+                    else Log.Write(p.Name + (run.Code == 0 ? ": installed" : ": install failed (exit " + run.Code + "), see " + log), show: true);
                     PluginHost.I?.UpdateBadges();
                     AfterInstall();   // UPDATE ALL: Atlas's own turn when the apps are done
                 }));

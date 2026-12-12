@@ -6,7 +6,9 @@ What Atlas does for Aaron, in plain words. How it's built is in [ARCHITECTURE.md
 **Tables open in Lattice** (2.26): every CSV (LISTS, FILES, a project's folder) opens inside Atlas in Nexus's Lattice:
 typed columns, sort and filter, edit with undo, a workbook's tables as tabs, MAKE WORKBOOK. It comes with Atlas's
 Nexus plugin (the kit ships inside it), so it's there whether the Nexus app is installed or not; without the plugin,
-Atlas's own list view still opens CSVs. Any open document has **WINDOW ↗**: saved and closed here, then its own window
+Atlas's own list view still opens CSVs. Excel workbooks open in Lattice read only from FILES (OPEN IN EXCEL, CONVERT TO
+CSV WORKBOOK); LISTS keeps its own Excel view, which edits values and keeps formulas. **App installs that can't even
+start** (a script error) now say so, with the line, instead of pointing at an old log. Any open document has **WINDOW ↗**: saved and closed here, then its own window
 (Lattice's app, or Glyph's).
 
 **The deck** (2.25, contract `docs/design/DECK.md`): the button rows are three regions told apart without borders:

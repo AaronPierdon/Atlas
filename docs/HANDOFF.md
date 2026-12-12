@@ -3,7 +3,15 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-12 (4): Lattice inside Atlas (Atlas 2.26.0; Nexus 1.4.0 / kit 1.7.0)
+## Last session — 2026-12-12 (5): Excel in Lattice, installs that can't start say why (Atlas 2.27.0)
+- Aaron's Nexus UPDATE failed (exit 1) and Atlas pointed at yesterday's log: Nexus's `install.ps1` didn't parse (fixed
+  in Nexus 4b617b7). Now `RunInstall` writes its own first line into the log, and when a failed install never wrote to
+  it, runs Windows PowerShell's parser on the script and says the line and the error ("install didn't start").
+- `LatticeDoc` handles .xlsx / .xlsm read only (kit 1.8.0): FILES and documents open them in Lattice; LISTS keeps
+  Atlas's own Excel view (it edits values and keeps formulas).
+- **Not installed.**
+
+## Earlier — 2026-12-12 (4): Lattice inside Atlas (Atlas 2.26.0; Nexus 1.4.0 / kit 1.7.0)
 - Aaron: CSVs need a proper, pretty viewer and editor; it became **Lattice**, Nexus's table app and a kit part (built in
   the Nexus repo with his go-ahead; its HANDOFF has the details). Here: `plugins/Atlas.Nexus/LatticeDoc.cs` (an
   `IDocEditor`, registered after Glyph), LISTS sends CSVs to it (`OpenList`), the document header's **WINDOW ↗**
