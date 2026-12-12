@@ -53,6 +53,18 @@ namespace Atlas.Lab
                 var (rc, refs) = await GitHub.Git(repoFolder, "for-each-ref --format=\"%(objectname) %(refname)\" refs/heads refs/tags", 60000);
                 if (rc != 0) { r.Say = "NO GIT HISTORY: " + GitHub.First(refs); return r; }
                 if (string.IsNullOrWhiteSpace(refs)) { r.Ok = true; r.Skipped = true; r.Say = "NO COMMITS YET"; return r; }
+                // 2.25.1: OneDrive's copy has to be readable before anything replaces it. A file still arriving from the
+                // other PC (or half-synced) used to read as "nothing missing" and could be overwritten blind.
+                if (File.Exists(final) && !await Readable(repoFolder, final))
+                {
+                    await Task.Delay(3000, ct);
+                    if (!await Readable(repoFolder, final))
+                    {
+                        r.Behind = true;
+                        r.Say = "ONEDRIVE'S HISTORY FILE ISN'T READABLE (STILL SYNCING?)  //  NOTHING WAS REPLACED: TRY AGAIN IN A MINUTE";
+                        return r;
+                    }
+                }
                 // two PCs share one bundle: never replace it with a history that's missing the other PC's work
                 if (File.Exists(final) && await Missing(repoFolder, final) is string missing)
                 {
@@ -105,6 +117,14 @@ namespace Atlas.Lab
                 }
                 r.Ok = true;
                 r.Say = r.Written ? "BACKED UP (" + Size(new FileInfo(final).Length) + ")" : "UP TO DATE";
+                // 2.25.1: two PCs saving at once make OneDrive keep both (name-COMPUTER.bundle). Say so when one holds work
+                // this PC doesn't have, so it's never silently left behind.
+                foreach (var c in Directory.GetFiles(dir, name + "-*.bundle"))
+                    if (await Missing(repoFolder, c) is string extra)
+                    {
+                        r.Say += "  //  ONEDRIVE KEPT A SECOND COPY, " + Path.GetFileName(c).ToUpperInvariant() + ", WITH WORK THIS PC HASN'T GOT (" + extra + "): ASK A CHAT TO FOLD IT IN";
+                        Log.Write("vault: conflict copy " + c + " has work " + repoFolder + " lacks (" + extra + ")");
+                    }
             }
             catch (Exception ex) { r.Say = "BACKUP FAILED: " + ex.Message; }
             finally { Gate.Release(); }
@@ -201,12 +221,15 @@ namespace Atlas.Lab
             catch (Exception ex) { Log.Write("lab follow " + repoFolder + ": " + ex.Message); return false; }
         }
 
+        /// <summary>Can git read this bundle's heads (it's whole, and on this PC)?</summary>
+        public static async Task<bool> Readable(string repoFolder, string bundle) => (await GitHub.Git(repoFolder, "bundle list-heads \"" + bundle + "\"", 120000)).code == 0;
+
         /// <summary>The first bundle head this repo doesn't have (as "branch abc1234"), or null when the repo holds
         /// everything in the bundle. Missing objects count as missing.</summary>
         public static async Task<string> Missing(string repoFolder, string bundle)
         {
             var (lc, heads) = await GitHub.Git(repoFolder, "bundle list-heads \"" + bundle + "\"", 120000);
-            if (lc != 0) return null;   // unreadable (mid-sync): Backup's own verify decides
+            if (lc != 0) return null;   // unreadable (mid-sync): BackupTo checks Readable first and never writes over it
             foreach (var line in heads.Replace("\r", "").Split('\n'))
             {
                 var f = line.Trim().Split(' ', 2);

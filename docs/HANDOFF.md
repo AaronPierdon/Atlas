@@ -3,7 +3,26 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-12 (2): the deck (Atlas 2.25.0, chunk S)
+## Last session — 2026-12-12 (3): the safety pass (Atlas 2.25.1)
+- Aaron: Atlas is his front end now; nothing may be deleted by mistake or go quietly out of step. Audited every delete
+  and the sync paths (OneDrive bundle, GitHub mirror, fetch, notes cache, backups rotation, decommission, group
+  removal, Follow). Fixed four, all tested (`SafetyTests`, 150 tests):
+  1. OneDrive's history file unreadable (still syncing from the other PC, half-written) read as "nothing missing" and
+     could be overwritten: now `Vault.Readable` first, a retry, then it refuses ("NOTHING WAS REPLACED").
+  2. GitHub refusing the mirror push left GitHub behind for good (AutoSync only looked at OneDrive): `State.MirrorAhead`,
+     the chip says GITHUB ↑n, AutoSync retries every 5 minutes.
+  3. A failed fetch (expired sign-in, offline, repo gone) was ignored, so the chip could say IN STEP while GitHub had
+     a chat's commits: `State.FetchFailed`, the chip says CAN'T CHECK until a fetch works, logged once an hour.
+  4. Note backups were deleted the moment a project left the board (a folder deleted or moved by mistake is exactly
+     when they're needed): kept 90 days (`NotesCache.Grace`, a `left.txt` mark).
+  Plus: an OneDrive conflict copy (`<name>-<PC>.bundle`) holding work this PC lacks is reported in the sync's message.
+- Checked and fine: the bundle swap (build, verify, then replace; stale-PC guard), backups rotation (newest and
+  yearlies always kept, only its own zips), decommission (moves to _Scrapped; GitHub deleted only after the backup is
+  checked to hold every branch and tag), group removal (zipped and checked first), Follow (only re-points when the old
+  file is gone and the new exists), _devSpace clean-up (Recycle Bin).
+- **Not installed.**
+
+## Earlier — 2026-12-12 (2): the deck (Atlas 2.25.0, chunk S)
 - Aaron's answers locked DECK.md: Grid default, selection drives only the pane, fixed side bar, a tiny YOURS | GLOBAL
   switch for commits, GitHub's calendar in the pane. Cards untouched (their redesign is next: ROADMAP chunk T).
 - Built: `Activity.cs` (index + `Selection`), `Deck.cs` (drawn pieces + `ActivityMatrix`), `HubWindow.Deck.cs`

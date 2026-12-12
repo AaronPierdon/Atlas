@@ -344,6 +344,7 @@ namespace Atlas
             if (s.Kind is Repo.Kind.NotRepo or Repo.Kind.Busy or Repo.Kind.Conflict or Repo.Kind.Detached or Repo.Kind.Gone) return;
             bool incoming = s.AllBehind > 0;
             bool outgoing = s.HasUpstream ? s.Ahead > 0 : s.OnVault;   // a Lab branch OneDrive hasn't got yet is saved too
+            if (s.OnVault && s.MirrorAhead > 0) outgoing = true;          // 2.25.1: GitHub refused a mirror push: try again (every 5 minutes at most)
             if (!incoming && !outgoing) return;
             if (_autoTried.TryGetValue(folder, out var t) && DateTime.Now - t < TimeSpan.FromMinutes(5)) return;
             var p = _board.Items.FirstOrDefault(x => string.Equals(x.Folder, folder, StringComparison.OrdinalIgnoreCase));

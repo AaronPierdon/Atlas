@@ -81,6 +81,7 @@ namespace Atlas
                 var locked = _syncBusy.Contains(folder) ? "ATLAS IS SYNCING THE NOTES  //  A MOMENT" : null;
                 var st = await Task.Run(() => new Repo(folder).Read(fetch, locked));
                 _repoOf[folder] = st;
+                if (fetch) NoteFetch(folder, st.FetchFailed);
                 PluginHost.I?.UpdateBadges();
                 if (GitOpen && string.Equals(_gitFor.Folder, folder, StringComparison.OrdinalIgnoreCase)) GitRefresh();
                 if (IsSelf(folder)) CheckUpdate();
@@ -88,6 +89,18 @@ namespace Atlas
             }
             catch (Exception ex) { Log.Write("git " + folder + ": " + ex.Message); }
             finally { _repoReading.Remove(folder); }
+        }
+
+        // 2.25.1: a fetch that fails is remembered until one works (a plain re-read doesn't clear it), and logged once an hour
+        private readonly Dictionary<string, string> _fetchFail = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, DateTime> _fetchFailSaid = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        private void NoteFetch(string folder, string failed)
+        {
+            if (failed == null) { _fetchFail.Remove(folder); return; }
+            _fetchFail[folder] = failed;
+            if (_fetchFailSaid.TryGetValue(folder, out var t) && DateTime.Now - t < TimeSpan.FromHours(1)) return;
+            _fetchFailSaid[folder] = DateTime.Now;
+            Log.Write(System.IO.Path.GetFileName(folder.TrimEnd('\\')) + " git: COULDN'T CHECK  //  " + failed, show: true);
         }
 
         private static string Since(DateTime? t)
@@ -106,6 +119,11 @@ namespace Atlas
             string checkedAt = "\nCHECKED " + s.Where + " " + Since(s.Fetched);
             BadgeState B(string text, Tone tone, bool pulse, string click) => new BadgeState { Text = text, Tone = tone, Pulse = pulse, Tip = s.Why + checkedAt + "\nCLICK: " + click + "  //  RIGHT-CLICK: MORE" };
             if (s.LockedBy != null && s.Kind != Repo.Kind.InStep) return B("GIT  ·  WAIT", Tone.Dim, true, "OPEN THE GIT PANEL");
+            // 2.25.1: never a quiet "in step" that can't be checked, or a GitHub mirror left behind
+            if (s.Kind == Repo.Kind.InStep && _fetchFail.TryGetValue(p.Folder, out var why))
+                return new BadgeState { Text = "CAN'T CHECK", Tone = Tone.Warn, Pulse = false, Tip = "THE LAST CHECK FAILED: " + why.ToUpperInvariant() + "\nWHAT'S SHOWN MAY BE OLD (A SIGN-IN EXPIRED? OFFLINE? THE REPO MOVED ON GITHUB?)\nCLICK: CHECK AGAIN  //  RIGHT-CLICK: MORE" };
+            if (s.Kind == Repo.Kind.InStep && s.OnVault && s.MirrorAhead > 0)
+                return B("GITHUB  ↑" + s.MirrorAhead, Tone.Select, true, "SYNC (ONEDRIVE HAS IT; GITHUB'S MIRROR IS BEHIND)");
             return s.Kind switch
             {
                 Repo.Kind.Pull when s.CanPull => B("SYNC  ↓" + s.AllBehind, Tone.Accent, true, "SYNC (IT ALSO RUNS BY ITSELF)"),
@@ -135,6 +153,7 @@ namespace Atlas
                 case Repo.Kind.Pull when s.CanPull: case Repo.Kind.Diverged when s.CanPull: DoSync(p); break;
                 case Repo.Kind.Push when s.CanPush: case Repo.Kind.NoUpstream when s.CanPush: DoPush(p); break;
                 case Repo.Kind.Conflict: case Repo.Kind.Detached: case Repo.Kind.Gone: OpenVsGit(p); break;
+                case Repo.Kind.InStep when s.OnVault && s.MirrorAhead > 0 && !_fetchFail.ContainsKey(p.Folder): DoSync(p); break;
                 case Repo.Kind.InStep: case Repo.Kind.Busy: CheckNow(p); break;
                 default: OpenGit(p); break;
             }

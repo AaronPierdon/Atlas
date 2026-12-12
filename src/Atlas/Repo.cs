@@ -82,6 +82,10 @@ namespace Atlas
             public string UpRef;
             /// <summary>A Lab repo: commits GitHub (any other remote, same branch) has that this PC doesn't, and where.</summary>
             public int MirrorBehind;
+            /// <summary>2.25.1: what this branch has that GitHub's copy hasn't (a Lab repo's mirror, when GitHub refused a push).</summary>
+            public int MirrorAhead;
+            /// <summary>2.25.1: the fetch failed (sign-in expired, offline, repo gone on GitHub): what's shown may be stale.</summary>
+            public string FetchFailed;
             public List<string> MirrorFrom = new List<string>();
             /// <summary>Everything new somewhere else (OneDrive or GitHub).</summary>
             public int AllBehind => Behind + MirrorBehind;
@@ -102,7 +106,7 @@ namespace Atlas
             s.HasOrigin = remotes.Count > 0;
             if (File.Exists(GitPath("index.lock"))) { s.Kind = Kind.Busy; s.Why = "GIT IS BUSY (INDEX.LOCK)  //  SOMETHING ELSE IS USING THIS PROJECT"; return Finish(s); }
             Exclude();
-            if (fetch && s.HasOrigin) Git("fetch --quiet --all", 45000);
+            if (fetch && s.HasOrigin) { var f = Git("fetch --quiet --all", 45000); if (f.code != 0) s.FetchFailed = First(f.output) is var w && w != "" ? w : "FETCH FAILED"; }
             var fh = GitPath("FETCH_HEAD"); if (File.Exists(fh)) s.Fetched = File.GetLastWriteTime(fh);
 
             foreach (var (file, name) in new[] { ("MERGE_HEAD", "A MERGE"), ("rebase-merge", "A REBASE"), ("rebase-apply", "A REBASE"), ("CHERRY_PICK_HEAD", "A CHERRY-PICK"), ("REVERT_HEAD", "A REVERT"), ("BISECT_LOG", "A BISECT") })
@@ -202,6 +206,7 @@ namespace Atlas
                 if (!Exists(r)) continue;
                 int n = CountOf("HEAD.." + r);
                 if (n > 0) { s.MirrorBehind += n; s.MirrorFrom.Add(r); }
+                s.MirrorAhead += CountOf(r + "..HEAD");
             }
         }
 
