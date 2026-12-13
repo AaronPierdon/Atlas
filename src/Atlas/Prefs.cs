@@ -178,6 +178,9 @@ namespace Atlas
             }
         }
 
+        /// <summary>2.28: put back a saved copy (Settings → BACKUP &amp; CACHE → RESTORE); Atlas restarts right after.</summary>
+        public static void Restore(PrefsData v) { _v = v; Save(null); }
+
         /// <summary>Read settings.json again at the next use (the agent: the app may have changed it).</summary>
         public static void Reload() => _v = null;
 

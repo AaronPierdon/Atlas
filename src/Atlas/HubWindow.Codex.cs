@@ -106,7 +106,7 @@ namespace Atlas
         private FrameworkElement _codexBox;
         internal void CodexSettingsForSnapshot()
         {
-            Drawer(true);
+            OpenSettings("places");
             Dispatcher.BeginInvoke(new Action(() => { try { _codexBox?.BringIntoView(); } catch { } }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
 

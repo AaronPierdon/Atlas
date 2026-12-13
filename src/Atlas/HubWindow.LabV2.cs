@@ -227,7 +227,7 @@ namespace Atlas
         private void AddToLabDialog(Project p)
         {
             var root = LabNow.Local();
-            if (root == null || !Directory.Exists(root)) { Drawer(true); Say("SET THE LAB FOLDER FIRST  //  SETTINGS → THE LAB"); return; }
+            if (root == null || !Directory.Exists(root)) { OpenSettings("lab"); Say("SET THE LAB FOLDER FIRST  //  SETTINGS → THE LAB"); return; }
             var name = Path.GetFileName(p.Folder.TrimEnd('\\'));
             var dest = Path.Combine(LabV2.ProjectsDir(root), LabV2.CategoryPath("software"), Vault.SafeName(name));
             var d = Dialog("Add " + p.Name + " to The Lab", 620, onEsc: null);

@@ -318,7 +318,7 @@ namespace Atlas
             var folder = PlacePath(place);
             var (listId, listTitle) = ListPref(ideas ? Prefs.Value.GoogleIdeasList : Prefs.Value.GoogleNotesList);
             if (!GoogleTasks.Configured || !GoogleTasks.SignedIn || folder == null)
-            { Drawer(true); Say("SET UP GOOGLE TASKS FIRST  //  SETTINGS → GOOGLE TASKS (SIGN IN)"); return; }
+            { OpenSettings("connect"); Say("SET UP GOOGLE TASKS FIRST  //  SETTINGS → GOOGLE TASKS (SIGN IN)"); return; }
             if (listId == null) { ChooseListsDialog(() => _ = ImportFromTasks(ideas)); return; }
             _gtBusy = true; ShowTab();
             try

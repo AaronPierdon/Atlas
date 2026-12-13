@@ -85,7 +85,12 @@ The app never references a plugin or Nexus. Plugins only see the SDK.
 | `HubWindow.Orb`, `PowerOrb`, `TextMenus` | `HubWindow.Orb.cs` | the logo's right-click: title glitch, reactor burst, the oval power orb (POWER OFF, TRAY, RESTART); text boxes' right-click as a `CzMenu` in every window |
 | `ActivityIndex`, `ActivityData`, `Selection` | `Activity.cs` | a project's year per day (commits yours / all, files, notes, syncs), cached 15 min; the selection rules (one, many, group) |
 | `Deck`, `RegionFrame`, `MicroRuler`, `SegmentSplit`, `PipRow`, `LevelBar`, `PillRail`, `MosaicHandle`, `MiniChip`, `ActivityMatrix` | `Deck.cs` | the deck's drawn pieces and the matrix (grid, strata, comb) |
-| `HubWindow.Deck` | `HubWindow.Deck.cs` | BuildTabBar's panels wrapped into regions; top rows or the side bar; FLIP |
+| `HubWindow.Deck` | `HubWindow.Deck.cs` | BuildTabBar's panels wrapped into regions; top rows on the card grid (`ArrangeTop` from `Fit`'s columns) or a side bar |
+| `HubWindow.Dock` | `HubWindow.Dock.cs` | 2.28: `Compose` builds the stage inside-out (centre → nav → info pane); `Wrap` + `PaneSplit` (resize); `DockButton` |
+| `Query`, `Fuzzy`, `Catalog`, `Finder`, `TextCache` | `Find/Finder.cs` | 2.28 search: syntax, fuzzy scoring, the file catalogue (no file opened), parallel text search |
+| `WinIndex`, `ShellThumb` | `Find/WinIndex.cs` | the Windows Search index over OLE DB (tags, PDF/Office words); shell thumbnails on one STA thread |
+| `HubWindow.Find` | `HubWindow.Find.cs` | SEARCH EVERYTHING: the results layer, sections, ADVANCED |
+| `HubWindow.SettingsTabs`, `Storage`, `HoloRing`, `MonthBars`, `CzSlider` | `HubWindow.SettingsTabs.cs`, `Storage.cs`, `Meters.cs` | 2.28 the Settings window: tab rail, GRAPHICS sizes, LOCATIONS cards, SEARCH, BACKUP & CACHE |
 | `LatticeDoc` | `plugins/Atlas.Nexus/LatticeDoc.cs` | CSVs and workbooks inside Atlas through the kit's `LatticeView` (registered after Glyph, so it wins for tables); pop-out = the Lattice app, else the kit's `LatticeWindow` in Atlas's process |
 | `HubWindow.InfoPane`, `SelectRim` | `HubWindow.InfoPane.cs` | selection from card clicks, the pane (who, metrics, matrix, share), docking, GitHub's calendar, the rim adorner |
 | `Tune` | `Tune.cs` | the header's size sliders (UI zooms `_root`, CRD scales `_cards`; `Fit` measures in card units) |

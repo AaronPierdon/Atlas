@@ -173,7 +173,7 @@ namespace Atlas
         private void InboxAddDialog(RemoteInbox.Entry e, string url)
         {
             var lab = LabNow.Local();
-            if (lab == null || !Directory.Exists(lab)) { Drawer(true); Say("SET THE LAB FOLDER FIRST  //  SETTINGS → THE LAB"); return; }
+            if (lab == null || !Directory.Exists(lab)) { OpenSettings("lab"); Say("SET THE LAB FOLDER FIRST  //  SETTINGS → THE LAB"); return; }
             var p = new RemoteInbox.AddPlan { Name = RemoteInbox.SuggestName(e.Title), Category = e.Category, Description = e.Description, Group = _groups.Concat(Groups()).FirstOrDefault(g => string.Equals(g.Name, e.Group, StringComparison.OrdinalIgnoreCase) || g.Id == e.Group)?.Id, Private = LabSettings.Current.PrivateRepos };
             p.GitHub = string.Equals(e.Category, "software", StringComparison.OrdinalIgnoreCase) && LabSettings.Current.SoftwareOnGitHub && LabSettings.Current.PhoneOnGitHub;   // 2.17: Settings → GitHub
             var d = Dialog("Add " + e.Title + " to The Lab", 660, onEsc: null);

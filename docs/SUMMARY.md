@@ -207,6 +207,16 @@ also carries the rulebook every app follows (`principles/`), so the hub and its 
   Windows shutting down always really quits.
 - Live themes (4 built in, plus Nexus through its plugin), reduce motion, visuals levels (FULL / BALANCED / ECO / STATIC, a separate one over Remote Desktop; ambience pauses when nobody can see it), a single instance.
 - **Plugins:** switch on or off, import a .dll or .zip (Settings → Plugins).
+- **Panels anywhere (2.28):** the NAV and INFO buttons in the header put the nav panel top / left / right / off and
+  the info pane bottom / top / left / right / off (both can share a side); drag a panel's inner edge to resize it.
+  With the nav on top, its regions line up with the card columns at any width.
+- **SEARCH EVERYTHING (2.28):** type in the header box and press Enter: projects, file and folder names (forgiving
+  typos), words inside notes and docs (code folded away under each project), PDF and Office words and photo tags
+  from the Windows index, with thumbnails. `a b` both · `a OR b` · `-x` · `"exact words"` · `tag:` · `ext:` · `in:`;
+  ADVANCED (Ctrl+Shift+F) has boxes for all / any / none / phrase, places and options.
+- **Settings (2.28)** is a window with tabs: General, Graphics (UI and card size), Locations, Lab & GitHub,
+  Search, Backup & Cache (what Atlas keeps, clear caches, retire backups older than a date, copies of the
+  settings: save, save as, restore), Connections, Plugins, About.
 
 ## A typical session
 1. Atlas starts with Windows into the tray; open it from the tray or the Start menu.

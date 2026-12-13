@@ -37,6 +37,14 @@ namespace Atlas
                     }
                     CloseFind(); _search.Text = "";
                     break;
+                case "settings":
+                    foreach (var t in new[] { "general", "graphics", "places", "lab", "search", "storage", "connect", "plugins", "about" })
+                    {
+                        OpenSettings(t);
+                        await Task.Delay(t == "storage" ? 4500 : 1200); save("settings-" + t);
+                    }
+                    Drawer(false);
+                    break;
             }
         }
     }

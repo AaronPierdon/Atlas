@@ -3,7 +3,33 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-12 (5): Excel in Lattice, installs that can't start say why (Atlas 2.27.0)
+## Last session — 2026-12-13: search, docking, the Settings window (Atlas 2.28.0)
+Aaron's list (2026-12-13), all built:
+- **Tray:** a left click always opens Atlas (an update waiting used to make it open the menu); restore + a moment
+  on top so Windows really brings it forward. Updates are in the right-click menu.
+- **The deck sits on the card grid:** `Fit` publishes the columns, `ArrangeTop` puts region edges on card edges
+  (NAV · FILTER · TOOLS in a row; NAV · TOOLS over FILTER when narrower; stacked in one column).
+- **Docking** (`HubWindow.Dock.cs`): nav top / left / right / off, info pane bottom / top / left / right / off, both
+  may share a side (nav innermost). The stage is built inside-out (`Compose`/`Wrap`); `PaneSplit` resizes (sizes in
+  Prefs; double-click = usual size). `DockButton`s in the header replace FLIP (a little window, panel lit on its side;
+  right-click picks).
+- **SEARCH EVERYTHING** (`Find/Finder.cs`, `Find/WinIndex.cs`, `HubWindow.Find.cs`): Enter in the header box (typing
+  still filters cards). Projects; names (fuzzy, folders too); words inside docs (code folded per project); PDF /
+  Office words and tags (System.Keywords) from the Windows index, with shell thumbnails (cache-only for cloud
+  files). Syntax AND / OR / -x / "phrase" / tag: / ext: / in:; ADVANCED boxes, places, options. The catalogue
+  skips bin/obj/.git/node_modules and any *devSpace folder (Aaron's 200 GB game assets). Never opens a cloud-only
+  file. Tested on the real machine: 19.5k entries, 4.7k files read in ~0.5 s, 360 tagged Warehouse hits for "moss".
+- **The Settings window** (`HubWindow.SettingsTabs.cs`): the drawer became a large panel with a tab rail: GENERAL,
+  GRAPHICS (UI / CARD size sliders, visuals, theme), LOCATIONS (each place as a card), LAB & GITHUB, SEARCH, BACKUP
+  & CACHE (`HoloRing` meters, `MonthBars`, caches with CLEAR, backups per kind with RETIRE OLDER THAN → Recycle
+  Bin, never the newest copy; settings copies: auto at start, SAVE AS, RESTORE → restart), CONNECTIONS, PLUGINS,
+  ABOUT. `OpenSettings(tab)`. Inside the window, so the UI slider scales it.
+- `--snapshot dir --scenes widths,dock,find,settings` renders single scenes (`HubWindow.Scenes.cs`).
+- Tests 160 (FindTests, StorageTests). **Not installed.**
+- Asked, waiting on Aaron: rename `_devSpace` to a symbol name (which symbol: ⌬ or ⧌ or new). Touches Repo.IsScratch,
+  every repo's .gitignore, principles 07, templates, the DEV badge.
+
+## Earlier — 2026-12-12 (5): Excel in Lattice, installs that can't start say why (Atlas 2.27.0)
 - Aaron's Nexus UPDATE failed (exit 1) and Atlas pointed at yesterday's log: Nexus's `install.ps1` didn't parse (fixed
   in Nexus 4b617b7). Now `RunInstall` writes its own first line into the log, and when a failed install never wrote to
   it, runs Windows PowerShell's parser on the script and says the line and the error ("install didn't start").

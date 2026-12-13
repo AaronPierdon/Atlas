@@ -66,7 +66,7 @@ namespace Atlas
         private void NewGroupDialog(Action<LabGroups.Group> made = null)
         {
             var root = LabNow.Local();
-            if (root == null || !Directory.Exists(root)) { Drawer(true); Say("SET THE LAB FOLDER FIRST  //  SETTINGS → THE LAB"); return; }
+            if (root == null || !Directory.Exists(root)) { OpenSettings("lab"); Say("SET THE LAB FOLDER FIRST  //  SETTINGS → THE LAB"); return; }
             var d = Dialog("New group", 560, onEsc: null);
             d.Body.Children.Add(Para("A group ties projects together (any category, on GitHub or not). It gets its own folder with a ROADMAP and NOTES for ideas that span them. The projects stay where they are.", 13.5));
             d.Body.Children.Add(Caption("name"));

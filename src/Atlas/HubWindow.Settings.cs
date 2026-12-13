@@ -19,35 +19,22 @@ namespace Atlas
     {
         private readonly Grid _drawerHost = new Grid { Visibility = Visibility.Collapsed };
         private readonly StackPanel _drawerBody = new StackPanel { Margin = new Thickness(26, 22, 24, 26) };
-        private readonly TranslateTransform _drawerX = new TranslateTransform();
         private bool _drawerOpen, _restartNeeded;
 
-        internal void OpenSettingsForSnapshot() => Drawer(true);
+        internal void OpenSettingsForSnapshot() => OpenSettings("general");
 
         internal void Drawer(bool open)
         {
-            if (_drawerHost.Children.Count == 0) BuildDrawerShell();
+            if (_drawerHost.Children.Count == 0) BuildSettingsShell();   // 2.28: a Settings window with tabs (HubWindow.SettingsTabs.cs)
             _drawerOpen = open;
             if (open) { BuildSettings(); _drawerHost.Visibility = Visibility.Visible; }
-            double to = open ? 0 : 520;
-            if (Cz.Still) { _drawerX.X = to; if (!open) _drawerHost.Visibility = Visibility.Collapsed; return; }
-            var a = new DoubleAnimation(open ? 520 : 0, to, TimeSpan.FromMilliseconds(open ? 280 : 200)) { EasingFunction = new CubicEase { EasingMode = open ? EasingMode.EaseOut : EasingMode.EaseIn } };
-            if (!open) a.Completed += (s, e) => { if (!_drawerOpen) _drawerHost.Visibility = Visibility.Collapsed; };
-            _drawerX.BeginAnimation(TranslateTransform.XProperty, a);
-        }
-
-        private void BuildDrawerShell()
-        {
-            // a dim veil over the board (click it to close), the drawer on the right
-            var veil = new Rectangle { Fill = Brushes.Black, Opacity = 0.5 };
-            veil.MouseLeftButtonDown += (s, e) => Drawer(false);
-            _drawerHost.Children.Add(veil);
-            var drawer = new Grid { Width = 500, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 10, 10), RenderTransform = _drawerX };
-            drawer.Children.Add(new Glass { Cut = 16, Solid = true });
-            var sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _drawerBody, Focusable = false };
-            drawer.Children.Add(sv);
-            Cz.Glow(drawer, Cz.T.Accent, 30, 0.35);
-            _drawerHost.Children.Add(drawer);
+            if (Cz.Still) { _drawerHost.Opacity = 1; _setScale.ScaleX = _setScale.ScaleY = 1; if (!open) _drawerHost.Visibility = Visibility.Collapsed; return; }
+            var ease = new CubicEase { EasingMode = open ? EasingMode.EaseOut : EasingMode.EaseIn };
+            var f = new DoubleAnimation(open ? 0 : 1, open ? 1 : 0, TimeSpan.FromMilliseconds(open ? 220 : 160));
+            if (!open) f.Completed += (s, e) => { if (!_drawerOpen) _drawerHost.Visibility = Visibility.Collapsed; };
+            _drawerHost.BeginAnimation(OpacityProperty, f);
+            var sc = new DoubleAnimation(open ? 0.965 : 1, open ? 1 : 0.975, TimeSpan.FromMilliseconds(open ? 260 : 160)) { EasingFunction = ease };
+            _setScale.BeginAnimation(ScaleTransform.ScaleXProperty, sc); _setScale.BeginAnimation(ScaleTransform.ScaleYProperty, sc);
         }
 
         private static FrameworkElement Section(string label, string right = null)
@@ -72,12 +59,16 @@ namespace Atlas
         private void BuildSettings()
         {
             var b = _drawerBody; b.Children.Clear();
-            var top = new Grid();
-            top.Children.Add(Cz.Head("Settings", 22, "CzTextBrush"));
-            var x = new CzIconButton("", () => Drawer(false), "CLOSE  //  ESC") { HorizontalAlignment = HorizontalAlignment.Right };
-            top.Children.Add(x);
-            b.Children.Add(top);
+            BuildSetRail();
+            var tab = _setTab;
+            var host = PluginHost.I;
+            if (tab == "graphics") GraphicsTop(b);
+            if (tab == "places") PlacesTop(b);
+            if (tab == "search") SearchTab(b);
+            if (tab == "storage") StorageTab(b);
 
+            if (tab == "general")
+            {
             // ---------------- GENERAL
             b.Children.Add(Section("General"));
             b.Children.Add(new CzToggle(Launch.AtStartup, on => Launch.AtStartup = on, "Run at Windows start") { Margin = new Thickness(0, 4, 0, 10) });
@@ -125,6 +116,9 @@ namespace Atlas
             b.Children.Add(close);
             b.Children.Add(Note("Helpers always stop if Atlas itself stops - nothing is left running behind your back."));
 
+            }
+            if (tab == "lab")
+            {
             // ---------------- THE LAB
             b.Children.Add(Section("The Lab", OneDriveOn ? "ONEDRIVE  //  SIGNED IN" : "ONEDRIVE  //  NOT SIGNED IN"));
             b.Children.Add(LabSetup(() => { if (_drawerOpen) BuildSettings(); }));
@@ -133,30 +127,50 @@ namespace Atlas
             b.Children.Add(Note("Where code lives: every software project here is a card under SOFTWARE. Never inside OneDrive."));
             b.Children.Add(LabV2Settings());
 
+            }
+            if (tab == "lab")
+            {
             // ---------------- GITHUB (2.17)
             b.Children.Add(Section("GitHub", LabSettings.Current.SoftwareOnGitHub ? "CODE PROJECTS GO ON GITHUB TOO" : "ONLY WHEN YOU PUBLISH"));
             b.Children.Add(GitHubSettings());
 
+            }
+            if (tab == "lab")
+            {
             // ---------------- THE ATLAS AGENT (2.17)
             b.Children.Add(Section("Atlas agent", Agent.Alive() ? "RUNNING" : "NOT RUNNING"));
             b.Children.Add(AgentSettings());
 
+            }
+            if (tab == "places")
+            {
             // ---------------- LOCATIONS (2.1.0)
             b.Children.Add(Section("Codex and Warehouse", Prefs.Value.CodexAuto ? "THE CODEX FOLLOWS ITS FOLDER" : "WHERE THEY ARE"));
             b.Children.Add(CabinetSettings());
 
+            }
+            if (tab == "connect")
+            {
             // ---------------- GOOGLE TASKS
             b.Children.Add(Section("Google Tasks", Cabinet.GoogleTasks.SignedIn ? "SIGNED IN" : "NOT SIGNED IN"));
             b.Children.Add(GoogleSettings());
 
+            }
+            if (tab == "storage")
+            {
             // ---------------- BACKUPS (2.6.0)
-            b.Children.Add(Section("Backups", Prefs.Value.BackupCleanUp ? "ON A ROTATION" : "ON A ROTATION  //  CLEAN-UP PREVIEW"));
             b.Children.Add(BackupSettings());
 
+            }
+            if (tab == "connect")
+            {
             // ---------------- LOCAL AI (2.4.0)
             b.Children.Add(Section("Local AI", "TITLES FOR IDEAS AND NOTES"));
             b.Children.Add(AiSettings());
 
+            }
+            if (tab == "graphics")
+            {
             // ---------------- VISUALS
             bool remote = Visuals.Remote;
             b.Children.Add(Section("Visuals", (remote ? "REMOTE DESKTOP" : "THIS PC") + "  //  " + Visuals.Level.ToString().ToUpperInvariant()));
@@ -183,6 +197,9 @@ namespace Atlas
             b.Children.Add(new CzToggle(Prefs.Value.ReduceMotion, on => { Prefs.Save(p => p.ReduceMotion = on); Visuals.Poke(); }, "Reduce motion") { Margin = new Thickness(0, 4, 0, 4) });
             b.Children.Add(Note("Remote Desktop draws Atlas on the CPU, so every animated frame and glow costs heat there. FULL: everything. BALANCED: ambient motion slowed, fewer sparks. ECO: nothing moves on its own and no glow; hovers, drawers and status lights still respond. STATIC: nothing moves. Whatever the level, ambient motion stops while Atlas is minimized, in the tray, locked or its remote session is disconnected."));
 
+            }
+            if (tab == "places")
+            {
             // ---------------- FOLDERS
             b.Children.Add(Section("Source folders", Prefs.Value.Roots.Count + Prefs.Value.Extra.Count + " FOLDERS"));
             b.Children.Add(Note("Where your code lives, like Documents for files: every software project (a git folder, or one with a catalyzer.json) in these is a card under SOFTWARE. The first is where new code projects go. 'archives' is never scanned."));
@@ -201,6 +218,9 @@ namespace Atlas
                 addRow.Children.Add(new CzButton("SHOW " + Prefs.Value.Hidden.Count + " HIDDEN", () => { Prefs.Save(p => p.Hidden.Clear()); _board.Rescan(); BuildSettings(); }, ""));
             b.Children.Add(addRow);
 
+            }
+            if (tab == "graphics")
+            {
             // ---------------- THEME
             b.Children.Add(Section("Theme", ThemeService.I.All.Count + " THEMES"));
             var themes = new WrapPanel();
@@ -212,8 +232,10 @@ namespace Atlas
             b.Children.Add(themes);
             b.Children.Add(Note("Plugins can bring themes (the Nexus plugin follows your live Nexus theme)."));
 
+            }
+            if (tab == "plugins")
+            {
             // ---------------- PLUGINS
-            var host = PluginHost.I;
             b.Children.Add(Section("Plugins", (host?.Plugins.Count(p => p.Running) ?? 0) + " RUNNING"));
             if (host == null || host.Plugins.Count == 0) b.Children.Add(Note("No plugins yet. A plugin is a .dll built on Atlas.Sdk (docs\\PLUGINS.md)."));
             else foreach (var p in host.Plugins) b.Children.Add(PluginRow(p));
@@ -224,6 +246,9 @@ namespace Atlas
             b.Children.Add(prow);
             if (_restartNeeded) b.Children.Add(Note("Plugin changes take effect after a restart."));
 
+            }
+            if (tab == "about")
+            {
             // ---------------- ABOUT
             b.Children.Add(Section("About"));
             b.Children.Add(Cz.Mono("ATLAS  V" + (host?.AppVersion ?? "0.1") + "   //   PLUGIN API " + Api.Version, 11, "CzTextDimBrush"));
@@ -231,6 +256,7 @@ namespace Atlas
             about.Children.Add(new CzButton("LOG", () => Launch.Shell("explorer.exe", "\"" + System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Atlas") + "\""), "") { Margin = new Thickness(0, 0, 8, 8) });
             about.Children.Add(new CzButton("SETTINGS FILE", () => Launch.Shell("explorer.exe", "\"" + Prefs.Folder + "\""), "") { Margin = new Thickness(0, 0, 8, 8) });
             b.Children.Add(about);
+                    }
         }
 
         private FrameworkElement PathRow(string path, string kind, Action remove)

@@ -97,6 +97,8 @@ namespace Atlas
             };
             // the catalogue warms up quietly a little after start, so the first search is quick
             Loaded += (s, e) => { if (!Prefs.Offline) Dispatcher.BeginInvoke(new Action(async () => { await Task.Delay(12000); EnsureCatalog(); }), DispatcherPriority.ApplicationIdle); };
+            // 2.28: a copy of the settings at each start when they've changed (Settings → BACKUP & CACHE)
+            Loaded += (s, e) => { if (!Prefs.Offline) Task.Run(async () => { await Task.Delay(20000); try { var f = Storage.SaveSettingsCopy(); if (f != null) Log.Write("settings copied: " + System.IO.Path.GetFileName(f)); } catch (Exception ex) { Log.Write("settings copy: " + ex.Message); } }); };
         }
 
         // ------------------------------------------------------------------ open / close

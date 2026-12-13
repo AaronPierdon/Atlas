@@ -89,7 +89,7 @@ namespace Atlas
         internal void GitHubSettingsForSnapshot()
         {
             _dialogHost.Visibility = Visibility.Collapsed;
-            Drawer(true);
+            OpenSettings("lab");
             Dispatcher.BeginInvoke(new Action(() => { try { _ghBox?.BringIntoView(); } catch { } }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
 
