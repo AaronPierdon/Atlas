@@ -19,6 +19,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Atlas.Tests" />
     <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <!-- 2.28: search reads tags and document words from the Windows Search index (Find/WinIndex.cs) -->
+    <PackageReference Include="System.Data.OleDb" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="11.0.1" />
     <ProjectReference Include="..\Atlas.Sdk\Atlas.Sdk.csproj" />
     <!-- The Lab: OneDrive sign-in (Microsoft's own library) and its encrypted token cache. Graph itself is plain HTTP. -->

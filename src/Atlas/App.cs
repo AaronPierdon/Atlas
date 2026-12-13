@@ -67,7 +67,12 @@ namespace Atlas
             host.LoadAll();
             var w = new HubWindow(board);
             MainWindow = w;
-            if (snap != null) { Snapshot(w, board, snap); return; }
+            if (snap != null)
+            {
+                var args = Environment.GetCommandLineArgs(); int ci = Array.IndexOf(args, "--scenes");
+                if (ci >= 0 && ci + 1 < args.Length) Scenes(w, board, snap, args[ci + 1].Split(',')); else Snapshot(w, board, snap);
+                return;
+            }
             if (autostart) { w.WindowState = WindowState.Minimized; w.ShowActivated = false; }
             w.Show();
             if (autostart) w.StartInTray();
@@ -177,6 +182,23 @@ namespace Atlas
             Save(holder, Path.Combine(dir, "atlas-orb.png"));
             Shutdown();
         }
+
+        /// <summary>--snapshot dir --scenes a,b: only the named scenes (quick checks while building; Snapshots.cs).</summary>
+        private async void Scenes(HubWindow w, Board board, string dir, string[] names)
+        {
+            Directory.CreateDirectory(dir);
+            w.Width = 1600; w.Height = 940; w.WindowStartupLocation = WindowStartupLocation.Manual; w.Left = -4000; w.Top = 0; w.ShowActivated = false;
+            w.Show();
+            board.Rescan();
+            while (board.Scanning) await System.Threading.Tasks.Task.Delay(200);
+            await System.Threading.Tasks.Task.Delay(1500);
+            foreach (var n in names)
+                try { await w.Scene(n.Trim(), dir, f => Save(w, Path.Combine(dir, "scene-" + f + ".png"))); }
+                catch (Exception ex) { Log.Write("scene " + n + ": " + ex); }
+            Shutdown();
+        }
+
+        internal static void SaveElement(FrameworkElement e, string file) => Save(e, file);
 
         private static void Save(FrameworkElement e, string file)
         {

@@ -104,6 +104,7 @@ namespace Atlas
 
         private void BuildTabBar()
         {
+            if (_findOpen && _findTab != null && Tab != _findTab) CloseFind();   // 2.28: another tab: the search results step aside
             // 2.25: three panels, wrapped into the deck's regions at the end (HubWindow.Deck.cs)
             var head = new WrapPanel();
             var subs = new WrapPanel();

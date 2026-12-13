@@ -1,0 +1,43 @@
+using System;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace Atlas
+{
+    /// <summary>Quick snapshot scenes (Atlas.exe --snapshot dir --scenes a,b): one look at a time while building.</summary>
+    public sealed partial class HubWindow
+    {
+        internal async Task Scene(string name, string dir, Action<string> save)
+        {
+            switch (name)
+            {
+                case "widths":
+                    foreach (var layout in new[] { "top" })
+                        foreach (var wd in new[] { 1100, 1366, 1600, 1920 })
+                        {
+                            Width = wd; TabForSnapshot("lab", "software"); DeckForSnapshot(layout, "bottom", "none");
+                            await Task.Delay(1800); save("widths-" + layout + "-" + wd);
+                        }
+                    Width = 1600;
+                    break;
+                case "dock":
+                    foreach (var (nav, info) in new[] { ("top", "left"), ("left", "left"), ("right", "bottom"), ("off", "top"), ("left", "right"), ("top", "off") })
+                    {
+                        TabForSnapshot("lab", "software"); DockForSnapshot(nav, info);
+                        await Task.Delay(2200); save("dock-" + nav + "-" + info);
+                    }
+                    DockForSnapshot("top", "bottom");
+                    break;
+                case "find":
+                    TabForSnapshot("lab", "software");
+                    foreach (var (text, adv, file) in new[] { ("atlas", false, "find-atlas"), ("roadmap OR handoff -archive", true, "find-adv"), ("moss", false, "find-tags") })
+                    {
+                        FindForSnapshot(text, adv);
+                        await Task.Delay(file == "find-atlas" ? 20000 : 9000); save(file);
+                    }
+                    CloseFind(); _search.Text = "";
+                    break;
+            }
+        }
+    }
+}

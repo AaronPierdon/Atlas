@@ -38,7 +38,10 @@ namespace Atlas
 
         private sealed class Subject { public string Key, Name, Desc, Repo, Lab; }
 
-        private string PaneDock => Prefs.Value.InfoPane is "right" or "off" ? Prefs.Value.InfoPane : "bottom";
+        /// <summary>2.28: "bottom", "top", "left", "right" or "off".</summary>
+        private string PaneDock => Prefs.Value.InfoPane is "right" or "left" or "top" or "off" ? Prefs.Value.InfoPane : "bottom";
+        /// <summary>Docked beside the cards (a tall, narrow pane) rather than above or under them.</summary>
+        private bool PaneTall => PaneDock is "left" or "right";
         private bool PaneShown => PaneDock != "off" && Tab == "lab" && LabSub != "remote";
 
         private void InitInfo()
@@ -46,9 +49,10 @@ namespace Atlas
             var edge = new Rectangle { IsHitTestVisible = false };
             void EdgeLook()
             {
-                bool right = PaneDock == "right";
+                bool right = PaneTall; var d = PaneDock;   // the lit edge is the one facing the cards
                 edge.Width = right ? 2 : double.NaN; edge.Height = right ? double.NaN : 2;
-                edge.HorizontalAlignment = right ? HorizontalAlignment.Left : HorizontalAlignment.Stretch; edge.VerticalAlignment = right ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+                edge.HorizontalAlignment = d == "right" ? HorizontalAlignment.Left : d == "left" ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+                edge.VerticalAlignment = d == "top" ? VerticalAlignment.Bottom : d == "bottom" ? VerticalAlignment.Top : VerticalAlignment.Stretch;
                 var b = new LinearGradientBrush(Cz.T.Accent.A(0), Cz.T.Accent, right ? 90 : 0); b.GradientStops.Clear();
                 b.GradientStops.Add(new GradientStop(Cz.T.Accent.A(0), 0)); b.GradientStops.Add(new GradientStop(Cz.T.Accent, 0.35)); b.GradientStops.Add(new GradientStop(Cz.T.Select, 0.7)); b.GradientStops.Add(new GradientStop(Cz.T.Select.A(0), 1)); b.Freeze();
                 edge.Fill = b; Cz.Glow(edge, Cz.T.Accent, 14, 0.9);
@@ -73,21 +77,26 @@ namespace Atlas
                 bool add = _multi || (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0;
                 _selection.Click(card.P.Folder, add);
             };
-            SizeChanged += (s, e) => { if (PaneDock == "bottom" && e.WidthChanged) BuildInfoSoon(); };
+            _infoHost.SizeChanged += (s, e) => { if (e.WidthChanged && Math.Abs(e.NewSize.Width - _infoBuiltW) > 24) BuildInfoSoon(); };
             PlaceInfo();
         }
         private Action _infoEdgeLook;
+        private double _infoBuiltW;
 
         private void CyclePane()
         {
-            var next = PaneDock == "bottom" ? "right" : PaneDock == "right" ? "off" : "bottom";
+            SetPaneDock(PaneDock switch { "bottom" => "left", "left" => "right", "right" => "top", "top" => "off", _ => "bottom" });
+        }
+
+        private void SetPaneDock(string next)
+        {
             Prefs.Save(p => { p.InfoPane = next; if (next != "off") p.InfoPaneLast = next; });
-            PlaceInfo(); Say("INFO PANE  //  " + next.ToUpperInvariant());
+            PlaceInfo(); Fit(); Say("INFO PANE  //  " + next.ToUpperInvariant() + (next == "off" ? "  ·  THE INFO BUTTON OR THE MOSAIC BRINGS IT BACK" : ""));
         }
 
         private void TogglePane()
         {
-            Prefs.Save(p => { if (p.InfoPane == "off") p.InfoPane = p.InfoPaneLast is "right" ? "right" : "bottom"; else { p.InfoPaneLast = p.InfoPane; p.InfoPane = "off"; } });
+            Prefs.Save(p => { if (p.InfoPane == "off") p.InfoPane = p.InfoPaneLast is "right" or "left" or "top" ? p.InfoPaneLast : "bottom"; else { p.InfoPaneLast = p.InfoPane; p.InfoPane = "off"; } });
             PlaceInfo();
         }
 
@@ -95,17 +104,24 @@ namespace Atlas
         private void PlaceInfo()
         {
             if (_body == null) return;
-            bool show = PaneShown, right = PaneDock == "right";
+            bool show = PaneShown, right = PaneTall;
             var was = _infoWas; _infoWas = show ? PaneDock : "hidden";
-            if (!show) { _infoHost.Visibility = Visibility.Collapsed; UpdateMosaic(); return; }
-            if (right) { Grid.SetRow(_infoHost, 2); Grid.SetRowSpan(_infoHost, 2); Grid.SetColumn(_infoHost, 2); Grid.SetColumnSpan(_infoHost, 1); _infoHost.Width = 372; _infoHost.MaxHeight = double.PositiveInfinity; _infoHost.Margin = new Thickness(4, 4, 18, 8); }
-            else { Grid.SetRow(_infoHost, 3); Grid.SetRowSpan(_infoHost, 1); Grid.SetColumn(_infoHost, 1); Grid.SetColumnSpan(_infoHost, 2); _infoHost.Width = double.NaN; _infoHost.MaxHeight = 330; _infoHost.Margin = new Thickness(Side ? 8 : 26, 6, 18, 6); }
+            if (!show) { _infoHost.Visibility = Visibility.Collapsed; UpdateMosaic(); Compose(); return; }
+            _infoHost.Width = double.NaN; _infoHost.MaxHeight = double.PositiveInfinity;
+            _infoHost.Margin = PaneDock switch
+            {
+                "right" => new Thickness(0, 4, 18, 8), "left" => new Thickness(18, 4, 0, 8),
+                "top" => new Thickness(28, 2, 18, 0), _ => new Thickness(28, 0, 18, 6),
+            };
             _infoEdgeLook?.Invoke();
             _infoHost.Visibility = Visibility.Visible;
+            Compose();
+            _infoDockBtn?.InvalidateVisual();
             if (was != PaneDock && !Cz.Still)
             {
                 var tt = new TranslateTransform(); _infoHost.RenderTransform = tt;
-                tt.BeginAnimation(right ? TranslateTransform.XProperty : TranslateTransform.YProperty, new DoubleAnimation(right ? 60 : 50, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+                double from = PaneDock switch { "right" => 60, "left" => -60, "top" => -50, _ => 50 };
+                tt.BeginAnimation(right ? TranslateTransform.XProperty : TranslateTransform.YProperty, new DoubleAnimation(from, 0, TimeSpan.FromMilliseconds(300)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
                 _infoHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(300)));
                 _replay = true;
             }
@@ -201,7 +217,9 @@ namespace Atlas
             _mosaicData = last; UpdateMosaic();
             if (!PaneShown) return;
 
-            bool right = PaneDock == "right";
+            bool right = PaneTall;
+            double paneW = _infoHost.ActualWidth > 40 ? _infoHost.ActualWidth : right ? Prefs.Value.InfoWidth : ActualWidth / _uiScale.ScaleX - 46;
+            _infoBuiltW = paneW;
             // ---- who
             var colA = new StackPanel { Width = right ? double.NaN : 300, Margin = right ? new Thickness(0, 0, 0, 14) : new Thickness(0, 0, 30, 0) };
             var head = new StackPanel { Orientation = Orientation.Horizontal };
@@ -248,12 +266,9 @@ namespace Atlas
             if (_ghSay != null) modes.Children.Add(Cz.Mono(_ghSay, 9, "CzWarnBrush").Also(t => { t.VerticalAlignment = VerticalAlignment.Center; t.Margin = new Thickness(6, 0, 0, 5); }));
             colB.Children.Add(modes);
             int weeks = 52;
-            if (right) weeks = 22;
-            else
-            {
-                double avail = ActualWidth / _uiScale.ScaleX - (Side ? SideWidth + 30 : 0) - 26 - 18 - 34 - 330 - 240 - 30;
-                weeks = Math.Clamp((int)(avail / 14), 16, 52);
-            }
+            // 2.28: as many weeks as the pane's real width holds (it can be dragged wider or narrower)
+            if (right) weeks = Math.Clamp((int)((paneW - 34 - 40) / 12), 12, 52);
+            else weeks = Math.Clamp((int)((paneW - 34 - 330 - 240 - 40) / 14), 16, 52);
             var mx = new ActivityMatrix { Mode = Prefs.Value.MatrixMode ?? "grid", Weeks = weeks, Cell = right ? 9 : 11, Gap = 3, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 4) };
             mx.Set(layers, on, DateTime.Today.AddDays(-(ActivityData.Days - 1)), _replay);
             colB.Children.Add(mx);

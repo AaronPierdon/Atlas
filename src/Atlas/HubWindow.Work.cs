@@ -204,11 +204,12 @@ namespace Atlas
             catch (Exception ex) { Log.Write("tray icon: " + ex.Message); }
             _tray.MouseUp += (s, e) =>
             {
-                // updates ready: a click is "update" (the menu), else it opens Atlas
-                if (e.Button == System.Windows.Forms.MouseButtons.Left) { if (_pendingUpdates > 0) TrayMenu(); else FromTray(); }
+                // 2.28: a click always opens Atlas (Aaron, 2026-12-13: "I can't click the tray icon to make it come back" — with an
+                // update waiting, a click used to open the update menu instead). Updates are in the right-click menu.
+                if (e.Button == System.Windows.Forms.MouseButtons.Left) FromTray();
                 else if (e.Button == System.Windows.Forms.MouseButtons.Right) TrayMenu();
             };
-            _tray.BalloonTipClicked += (s, e) => { if (_pendingUpdates > 0) TrayMenu(); else FromTray(); };
+            _tray.BalloonTipClicked += (s, e) => FromTray();
         }
 
         private void ToTray()
@@ -234,7 +235,10 @@ namespace Atlas
             if (_tray != null) _tray.Visible = true;   // 2.22: always in the tray
             if (!IsVisible) Show();
             if (WindowState == WindowState.Minimized) WindowState = Prefs.Value.Maximized ? WindowState.Maximized : WindowState.Normal;
-            Activate();
+            // Windows refuses a plain Activate() from a background process (the window restores but stays behind): a moment
+            // on top brings it forward for real
+            Activate(); Topmost = true; Topmost = false; Focus();
+            if (_pendingUpdates > 0) Say(_pendingUpdates + " UPDATE" + (_pendingUpdates == 1 ? "" : "S") + " READY  //  RIGHT-CLICK THE TRAY ICON, OR APPS");
         }
 
         /// <summary>The tray's menu is a Atlas menu (glass, never native), anchored on a tiny invisible window at the pointer.</summary>

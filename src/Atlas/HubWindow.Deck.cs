@@ -22,8 +22,9 @@ namespace Atlas
         private readonly LevelBar _level = new LevelBar { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
         private bool _flipping;
         private Grid _topDeck; private FrameworkElement _opsRegion, _split2;
-        private bool Side => Prefs.Value.DeckLayout == "side";
-        private const double SideWidth = 270;
+        /// <summary>2.28: "top", "left", "right" or "off" (the stored "side" is the old name for left).</summary>
+        private string NavDock => Prefs.Value.DeckLayout switch { "side" or "left" => "left", "right" => "right", "off" => "off", _ => "top" };
+        private bool Side => NavDock is "left" or "right";
 
         private void InitDeck()
         {
@@ -31,29 +32,25 @@ namespace Atlas
             PlaceDeck();
         }
 
-        private void Flip()
+        /// <summary>The NAV dock button: top → left → right → off → top.</summary>
+        private void Flip() => SetNavDock(NavDock switch { "top" => "left", "left" => "right", "right" => "off", _ => "top" });
+
+        private void SetNavDock(string to)
         {
-            Prefs.Save(p => p.DeckLayout = Side ? "top" : "side");
+            Prefs.Save(p => p.DeckLayout = to == "left" ? "side" : to);
             _flipping = true; BuildTabBar(); _flipping = false;
             PlaceDeck(); PlaceInfo(); Fit();
-            Say(Side ? "SIDE BAR  //  FLIP BRINGS THE ROWS BACK ON TOP" : "ROWS ON TOP  //  FLIP MAKES THEM A SIDE BAR");
+            Say(to switch { "top" => "NAV ON TOP", "left" => "NAV ON THE LEFT", "right" => "NAV ON THE RIGHT", _ => "NAV OFF  //  THE NAV BUTTON UP TOP BRINGS IT BACK" });
         }
 
-        /// <summary>Where the deck sits in the body grid (rows: header, top deck, main, bottom pane, footer; columns: side
-        /// bar, content, right pane).</summary>
+        /// <summary>The deck's margins for its side; Compose (HubWindow.Dock.cs) puts it in the stage.</summary>
         private void PlaceDeck()
         {
             if (_body == null) return;
-            if (Side)
-            {
-                Grid.SetRow(_tabBar, 2); Grid.SetRowSpan(_tabBar, 2); Grid.SetColumn(_tabBar, 0); Grid.SetColumnSpan(_tabBar, 1);
-                _tabBar.Width = SideWidth + 14; _tabBar.Margin = new Thickness(14, 4, 4, 8);
-            }
-            else
-            {
-                Grid.SetRow(_tabBar, 1); Grid.SetRowSpan(_tabBar, 1); Grid.SetColumn(_tabBar, 0); Grid.SetColumnSpan(_tabBar, 3);
-                _tabBar.Width = double.NaN; _tabBar.Margin = new Thickness(22, 0, 22, 6);
-            }
+            _tabBar.Width = double.NaN;
+            _tabBar.Margin = NavDock switch { "left" => new Thickness(14, 4, 0, 8), "right" => new Thickness(0, 4, 14, 8), _ => new Thickness(28, 0, 10, 6) };
+            _navDockBtn?.InvalidateVisual();
+            Compose();
         }
 
         private static readonly string[] Rulers =
@@ -114,42 +111,86 @@ namespace Atlas
             }
             else
             {
+                // 2.28: the top deck snaps to the card columns (Aaron, 2026-12-13: the top row's centre didn't line up with
+                // the cards'), so ArrangeTop lays it out from Fit's numbers
                 var g = new Grid();
-                g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                foreach (var w in new[] { GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto }) g.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
+                _regNav = regNav; _regFlt = regFlt; _opsRegion = regOps;
                 g.Children.Add(regNav);
-                if (regFlt != null)
-                {
-                    var s1 = new SegmentSplit(true); Grid.SetColumn(s1, 1); g.Children.Add(s1);
-                    Grid.SetColumn(regFlt, 2); g.Children.Add(regFlt);
-                }
-                if (regOps != null)
-                {
-                    _split2 = new SegmentSplit(true); g.Children.Add(_split2);
-                    _opsRegion = regOps; g.Children.Add(regOps);
-                }
+                if (regFlt != null) g.Children.Add(regFlt);
+                if (regOps != null) g.Children.Add(regOps);
+                _split1 = new SegmentSplit(true) { HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(_split1);
+                _split2 = new SegmentSplit(true) { HorizontalAlignment = HorizontalAlignment.Left }; g.Children.Add(_split2);
                 _topDeck = g; deck = g;
                 ArrangeTop();
             }
             _tabBar.Children.Add(deck);
             if (_flipping && !Cz.Still)
             {
-                var tt = new TranslateTransform(Side ? -40 : 0, Side ? 0 : -18); deck.RenderTransform = tt;
+                var tt = new TranslateTransform(NavDock == "left" ? -40 : NavDock == "right" ? 40 : 0, Side ? 0 : -18); deck.RenderTransform = tt;
                 var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
                 tt.BeginAnimation(Side ? TranslateTransform.XProperty : TranslateTransform.YProperty, new DoubleAnimation(0, TimeSpan.FromMilliseconds(320)) { EasingFunction = ease });
                 deck.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(320)));
             }
         }
 
-        /// <summary>Top layout: TOOLS sits at the right when the window is wide, under the filters when it isn't.</summary>
+        private FrameworkElement _regNav, _regFlt, _split1;
+        // Fit's numbers: how many card columns, each column's width with its gutter, the gutter (all in screen units)
+        private int _fitCols; private double _fitCell, _fitGap = 18;
+
+        /// <summary>
+        /// Top layout (2.28): the regions sit on the card grid, so every region edge lines up with a card edge and the deck's
+        /// centre is the cards' centre at any width. Wide: NAV · FILTER · TOOLS in one row (NAV and TOOLS one column each,
+        /// or more when the cards are small). Narrower: NAV · TOOLS, FILTER under them; one column: stacked.
+        /// </summary>
         private void ArrangeTop()
         {
-            if (_topDeck == null || _opsRegion == null) return;
-            double w = _tabBar.ActualWidth;
-            bool wide = w <= 0 || w >= 1500;
-            if (wide) { Grid.SetRow(_opsRegion, 0); Grid.SetColumn(_opsRegion, 4); Grid.SetColumnSpan(_opsRegion, 1); _opsRegion.Margin = new Thickness(0); }
-            else { Grid.SetRow(_opsRegion, 1); Grid.SetColumn(_opsRegion, 2); Grid.SetColumnSpan(_opsRegion, 3); _opsRegion.Margin = new Thickness(0, 4, 0, 0); _opsRegion.HorizontalAlignment = HorizontalAlignment.Left; }
-            Grid.SetColumn(_split2, 3); _split2.Visibility = wide ? Visibility.Visible : Visibility.Collapsed;
+            if (_topDeck == null) return;
+            int n = _fitCols; double cell = _fitCell, gap = _fitGap;
+            if (n <= 0 || cell <= 0)
+            {
+                // no cards on screen (lists, files): the same sums from the deck's own width
+                double avail = _tabBar.ActualWidth; if (avail <= 0) return;
+                double s = Math.Max(0.1, _cardScale.ScaleX); gap = 18 * s;
+                n = Math.Max(1, (int)((avail / s) / (ProjectCard.W + 18)));
+                cell = Math.Floor(avail / n);
+            }
+            var g = _topDeck;
+            g.ColumnDefinitions.Clear(); g.RowDefinitions.Clear();
+            for (int i = 0; i < n; i++) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(cell) });
+            for (int i = 0; i < 3; i++) g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            int Span(double min) => Math.Max(1, (int)Math.Ceiling((min + gap) / cell));
+            int nav = Span(330), ops = _opsRegion != null ? Span(330) : 0, flt = _regFlt != null ? n - nav - ops : 0;
+            void Put(FrameworkElement e, int row, int col, int span, bool lastInRow)
+            {
+                if (e == null) return;
+                Grid.SetRow(e, row); Grid.SetColumn(e, Math.Min(col, n - 1)); Grid.SetColumnSpan(e, Math.Max(1, Math.Min(span, n - col)));
+                e.Margin = new Thickness(0, row > 0 ? 6 : 0, gap, 0);
+                e.HorizontalAlignment = HorizontalAlignment.Stretch;
+            }
+            void SplitAt(FrameworkElement sp, int row, int col)
+            {
+                if (col <= 0 || col >= n) { sp.Visibility = Visibility.Collapsed; return; }
+                sp.Visibility = Visibility.Visible; Grid.SetRow(sp, row); Grid.SetColumn(sp, col); Grid.SetColumnSpan(sp, 1);
+                sp.Margin = new Thickness(-(gap + sp.Width) / 2, 0, 0, 0);
+            }
+            _split1.Visibility = _split2.Visibility = Visibility.Collapsed;
+            if (_regFlt != null && flt >= 1)
+            {
+                Put(_regNav, 0, 0, nav, false); Put(_regFlt, 0, nav, flt, _opsRegion == null); SplitAt(_split1, 0, nav);
+                if (_opsRegion != null) { Put(_opsRegion, 0, nav + flt, ops, true); SplitAt(_split2, 0, nav + flt); }
+            }
+            else if (n >= nav + Math.Max(ops, 1))
+            {
+                // NAV and TOOLS share the first row; FILTER takes the whole second row
+                int opsSpan = n - nav;
+                Put(_regNav, 0, 0, nav, _opsRegion == null);
+                if (_opsRegion != null) { Put(_opsRegion, 0, nav, opsSpan, true); SplitAt(_split2, 0, nav); }
+                Put(_regFlt, 1, 0, n, true);
+            }
+            else
+            {
+                Put(_regNav, 0, 0, n, true); Put(_regFlt, 1, 0, n, true); Put(_opsRegion, 2, 0, n, true);
+            }
         }
     }
 }

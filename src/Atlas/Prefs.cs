@@ -38,6 +38,18 @@ namespace Atlas
         public string DeckLayout { get; set; } = "top";
         public string InfoPane { get; set; } = "bottom";
         public string InfoPaneLast { get; set; } = "bottom";
+        /// <summary>2.28: DeckLayout is "top", "side" (left), "right" or "off"; InfoPane "bottom", "top", "left", "right" or
+        /// "off". Both can share a side (the nav panel sits inside, next to the cards). Their dragged sizes.</summary>
+        public double NavWidth { get; set; } = 284;
+        public double InfoWidth { get; set; } = 380;
+        public double InfoHeight { get; set; } = 236;
+        /// <summary>2.28 SEARCH EVERYTHING: ADVANCED open; places ("catalyzer,codex,warehouse"; empty = all); fuzzy names
+        /// and tags; look inside code; ask the Windows index (tags, PDF / Office words).</summary>
+        public bool FindAdvanced { get; set; }
+        public string FindPlaces { get; set; } = "";
+        public bool FindFuzzy { get; set; } = true;
+        public bool FindCode { get; set; } = true;
+        public bool FindIndex { get; set; } = true;
         public string MatrixMode { get; set; } = "grid";
         public string MatrixLayers { get; set; } = "cfn";
         public string CommitScope { get; set; } = "mine";
