@@ -26,8 +26,8 @@ Aaron's list (2026-12-13), all built:
   ABOUT. `OpenSettings(tab)`. Inside the window, so the UI slider scales it.
 - `--snapshot dir --scenes widths,dock,find,settings` renders single scenes (`HubWindow.Scenes.cs`).
 - Tests 160 (FindTests, StorageTests). **Not installed.**
-- Asked, waiting on Aaron: rename `_devSpace` to a symbol name (which symbol: ⌬ or ⧌ or new). Touches Repo.IsScratch,
-  every repo's .gitignore, principles 07, templates, the DEV badge.
+- Decided (2026-12-13): `_devSpace` keeps its name. Aaron asked about ⌬ (the app-data mark), then kept principles 07's
+  rule: inside repos folders stay plain `_` names (game engines and build tools break on spaces and non-ASCII paths).
 
 ## Earlier — 2026-12-12 (5): Excel in Lattice, installs that can't start say why (Atlas 2.27.0)
 - Aaron's Nexus UPDATE failed (exit 1) and Atlas pointed at yesterday's log: Nexus's `install.ps1` didn't parse (fixed

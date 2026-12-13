@@ -15,7 +15,7 @@ the local repo is where work happens, GitHub is only for publishing. Nothing ent
 
 ## Now
 ### U — Done 2.28.0 (2026-12-13): search everything, docking + resize, the deck on the card grid, the Settings window, tray click
-- Open: rename `_devSpace` to a symbol name (Aaron picks the symbol). Ideas: search history / saved searches; a
+- `_devSpace` keeps its name (decided 2026-12-13: principles 07's plain `_` rule inside repos). Ideas: search history / saved searches; a
   search box inside FILES; per-place rebuild on folder change (a watcher) instead of the 3-minute refresh.
 ### T — The cards (Aaron, 2026-12-12: "we're gonna redesign, we're gonna improve the cards", next)
 - Chunk S (the deck, 2.25.0) shipped without touching the cards. Their redesign is next; ideas so far: GitHub's
