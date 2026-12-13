@@ -56,12 +56,13 @@ namespace Atlas.Find
             if (all.Count == 0 && any.Count == 0) return res;
             var cond = string.Join(" AND ", all.Concat(any.Count > 0 ? new[] { "(" + string.Join(" OR ", any) + ")" } : Array.Empty<string>()));
             foreach (var n in q.None) cond += " AND NOT \"" + Lit(n) + "\"";
-            var exts = string.Join(",", Catalog.OfficeExt.Select(e => "'" + e + "'"));
+            // Windows Search's SQL has no IN: an OR chain (2.28.1; IN failed every query)
+            var exts = string.Join(" OR ", Catalog.OfficeExt.Select(e => "System.FileExtension = '" + e + "'"));
             foreach (var r in roots.Where(r => !string.IsNullOrEmpty(r.Path) && Directory.Exists(r.Path)))
             {
                 ct.ThrowIfCancellationRequested();
                 var sql = "SELECT TOP " + max + " System.ItemPathDisplay, System.ItemNameDisplay, System.Size, System.DateModified FROM SystemIndex WHERE " + Scope(r.Path) +
-                          " AND System.FileExtension IN (" + exts + ") AND CONTAINS(*, '" + cond.Replace("'", "''") + "')";
+                          " AND (" + exts + ") AND CONTAINS(*, '" + cond.Replace("'", "''") + "')";
                 Run(sql, rd => res.Add((S(rd[0]), S(rd[1]), rd[2] is DBNull ? 0 : Convert.ToInt64(rd[2]), rd[3] is DateTime d ? d.ToLocalTime() : DateTime.MinValue, r)), ct);
             }
             return res;

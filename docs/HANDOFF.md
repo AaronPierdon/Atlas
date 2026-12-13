@@ -3,6 +3,14 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
+## Last session — 2026-12-13 (2): 2.28.1, readiness check for Monday
+- Search's PDF / Office words never worked: Windows Search's SQL has no `IN` (every query failed, logged as
+  "windows index: One or more errors"). Now an OR chain; checked against the real index.
+- Readiness check (log, version, autostart): installed Atlas was still 2.26.0; Atlas is not in Windows' Run key
+  (Settings → General → Run at Windows start was off); MAW_Android's fetch fails hourly: one of its remotes points
+  at a path from an old Claude session (`...sessions/rcw-.../mnt/MAW_Android/_staging/phone.bundle`). Reported to
+  Aaron; MAW_Android not touched.
+
 ## Last session — 2026-12-13: search, docking, the Settings window (Atlas 2.28.0)
 Aaron's list (2026-12-13), all built:
 - **Tray:** a left click always opens Atlas (an update waiting used to make it open the menu); restore + a moment
