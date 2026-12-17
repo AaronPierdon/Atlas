@@ -6,3 +6,4 @@ Aaron wipes it for a fresh slate (Catalyzer: WIPE + SYNC); Catalyzer keeps a bac
 Every note starts with when it was written: `- 2026-11-24 14:57 — the note`.
 
 ## Notes
+- 2026-12-17 11:38 — brainstorm idea to expand inputshare to work with mobile pohnes so i can get a mouse and keybaord on my phone too quickly.. so i can have all 3 devices on with screens on and swap mouse between them all!!!!
