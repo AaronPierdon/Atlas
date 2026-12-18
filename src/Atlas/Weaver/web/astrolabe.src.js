@@ -49,7 +49,7 @@ function setupPost() {
   if (Q === 'eco' || Q === 'static') return;
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  bloom = new UnrealBloomPass(new THREE.Vector2(wrap.clientWidth, wrap.clientHeight), Q === 'full' ? 0.95 : 0.65, 0.5, 0.22);
+  bloom = new UnrealBloomPass(new THREE.Vector2(wrap.clientWidth, wrap.clientHeight), Q === 'full' ? 0.8 : 0.55, 0.5, 0.26);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 }
@@ -182,7 +182,7 @@ function buildNebulae() {
     if (anchored < 3) continue;
     const blobs = Q === 'full' ? 3 : 1, r = rng(hash(node.id));
     for (let i = 0; i < blobs; i++) {
-      const m = new THREE.SpriteMaterial({ map: cloudTexture(hash(node.id) + i), color: col(node.color), transparent: true, opacity: Math.min(0.16, 0.035 + anchored * 0.008), depthWrite: false, blending: THREE.AdditiveBlending });
+      const m = new THREE.SpriteMaterial({ map: cloudTexture(hash(node.id) + i), color: col(node.color), transparent: true, opacity: Math.min(0.11, 0.03 + anchored * 0.006), depthWrite: false, blending: THREE.AdditiveBlending });
       const s = new THREE.Sprite(m); s.userData = { op: m.opacity, node, off: new THREE.Vector3((r() - .5) * 40, (r() - .5) * 20, (r() - .5) * 40), spin: (r() - .5) * 0.05 };
       s.scale.setScalar(140 + Math.min(anchored, 30) * 22 * (0.7 + r() * 0.6));
       m.rotation = r() * Math.PI * 2;

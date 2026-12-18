@@ -55,6 +55,14 @@ namespace Atlas.Weaver
 
         public void Focus(string id) { _focus = id; if (_ready) Push(); }
 
+        /// <summary>The sky as a PNG (snapshots: a window picture can't see WebView2).</summary>
+        public async Task Capture(string file)
+        {
+            if (_web?.CoreWebView2 == null) return;
+            using var fs = File.Create(file);
+            await _web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, fs);
+        }
+
         /// <summary>Hidden: stop drawing (WebView2 throttles a hidden view; this also drops its frame loop).</summary>
         public void Sleep() { try { if (_web?.CoreWebView2 != null) _web.Visibility = Visibility.Hidden; } catch { } }
 

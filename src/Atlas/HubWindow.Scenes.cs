@@ -71,6 +71,8 @@ namespace Atlas
                     }
                     foreach (var n in new[] { "Jakk", "Moar", "The SAR", "The Black Sand", "Stranger Beings" })
                         if (_wm.Find(n) is Weaver.Entry e) { WvOpen(e); await Task.Delay(3200); save("world-entry-" + n.Replace(" ", "-").ToLowerInvariant()); }
+                    WvGo("astrolabe", null, false); await Task.Delay(9000);
+                    if (_astro != null) await _astro.Capture(System.IO.Path.Combine(dir, "scene-world-sky.png"));
                     CloseWeaver();
                     break;
                 }
