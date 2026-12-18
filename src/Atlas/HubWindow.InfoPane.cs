@@ -42,7 +42,7 @@ namespace Atlas
         private string PaneDock => Prefs.Value.InfoPane is "right" or "left" or "top" or "off" ? Prefs.Value.InfoPane : "bottom";
         /// <summary>Docked beside the cards (a tall, narrow pane) rather than above or under them.</summary>
         private bool PaneTall => PaneDock is "left" or "right";
-        private bool PaneShown => PaneDock != "off" && Tab == "lab" && LabSub != "remote";
+        private bool PaneShown => PaneDock != "off" && Tab == "lab" && LabSub != "remote" && !WeaverOpen;   // 2.29: Story Weaver takes the whole stage
 
         private void InitInfo()
         {

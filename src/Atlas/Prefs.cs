@@ -132,6 +132,13 @@ namespace Atlas
         public DateTime? BackupLastRun { get; set; }
         /// <summary>The Lab's settings as JSON (Lab/LabSettings.cs).</summary>
         public string LabSettings { get; set; }
+        // 2.29 Story Weaver: the last world and page, the timeline's lanes, the sky's layout; the online generators' key
+        // (pasted by Aaron, kept here and never in a Mythos)
+        public string WeaverLast { get; set; }
+        public string WeaverView { get; set; }
+        public string WeaverLanes { get; set; }
+        public string WeaverSky { get; set; }
+        public string WeaverKey { get; set; }
     }
 
     public sealed class CardColorPref

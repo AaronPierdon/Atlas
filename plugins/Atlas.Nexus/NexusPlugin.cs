@@ -16,7 +16,7 @@ namespace Atlas.Nexus
     {
         public string Id => "nexus";
         public string Name => "Nexus";
-        public string Version => "1.3.0";
+        public string Version => "1.4.0";
         public string Author => "Aaron Pierdon";
         public string Description => "Follows your live Nexus theme (colours, fonts, glow, backdrop), opens projects in Nexus Explorer, and opens notes, text and PDFs inside Atlas with Glyph, and tables (CSV, workbooks) with Lattice.";
         public int MinApi => 1;
@@ -53,6 +53,7 @@ namespace Atlas.Nexus
         {
             var p = GlyphDoc.Provider();
             if (host.ApiVersion >= 8) GlyphDoc.AddPopOut(p);
+            if (host.ApiVersion >= 9) GlyphDoc.UseText(p);
             host.AddDocEditor(this, p);
             // 2026-12-12: tables open in Lattice (registered after Glyph: the last one that handles a file wins)
             var l = LatticeDoc.Provider();

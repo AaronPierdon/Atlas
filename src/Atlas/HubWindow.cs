@@ -10,6 +10,7 @@ using System.Windows.Shapes;
 using System.Windows.Shell;
 using System.Windows.Threading;
 using Atlas.Sdk;
+using Atlas.Weaver;
 
 namespace Atlas
 {
@@ -56,8 +57,8 @@ namespace Atlas
             _scroll.Content = _cards;
             _scroll.SizeChanged += (s, e) => Fit();
             _scroll.ScrollChanged += (s, e) => { if (e.ViewportWidthChange != 0) Fit(); };   // the scroll bar arriving narrows the row
-            var pick = BuildPick(); var browseLayer = MakeBrowseLayer(); var docLayer = MakeDocLayer();
-            foreach (var e in new UIElement[] { _scroll, pick, _paneScroll, browseLayer, MakeFindLayer(), docLayer }) _center.Children.Add(e);   // cards · SOFTWARE's question · lists · CODEX browser · an open document
+            var pick = BuildPick(); var browseLayer = MakeBrowseLayer(); var weaveLayer = MakeWeaverLayer(); var docLayer = MakeDocLayer();
+            foreach (var e in new UIElement[] { _scroll, pick, _paneScroll, browseLayer, MakeFindLayer(), weaveLayer, docLayer }) _center.Children.Add(e);   // cards · SOFTWARE's question · lists · CODEX browser · Story Weaver · an open document
             Grid.SetRow(_stage, 1); body.Children.Add(_stage);   // Compose fills it (HubWindow.Dock.cs)
             body.Children.Add(Footer());
             _root.Children.Add(body);
@@ -109,6 +110,7 @@ namespace Atlas
             InitGitHub();
             InitDevSpace();
             InitLab();
+            InitWeaver();
             InitCabinet();
             InitBackups();
             InitLabV2();
@@ -206,6 +208,7 @@ namespace Atlas
             tools.Children.Add(new CzIconButton("\uE72C", () => { _board.Rescan(); Say("RESCANNING"); }, "RESCAN  //  F5"));
             var plus = new CzIconButton("\uE710", AddProject, "ADD PROJECT  //  SOFTWARE OR ANY OTHER TYPE  ·  CLONE  ·  AN EXISTING FOLDER");
             tools.Children.Add(plus);
+            tools.Children.Add(new CzIconButton("\uE70F", () => { if (WeaverOpen) CloseWeaver(); else OpenWeaver(Prefs.Value.WeaverLast is string w && Mythos.Exists(w) ? w : null); }, "STORY WEAVER  //  YOUR WORLDS: PERSONAE, PLACES, TIMELINE, BOOKS"));
             tools.Children.Add(new CzIconButton("\uE753", OpenGitHub, "GITHUB  //  ALL YOUR REPOS"));
             tools.Children.Add(new CzIconButton("\uE713", () => Drawer(!_drawerOpen), "SETTINGS  //  THEMES · PLUGINS · FOLDERS"));
             Grid.SetColumn(tools, 2); g.Children.Add(tools);

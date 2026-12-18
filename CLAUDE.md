@@ -46,7 +46,7 @@ Atlas is Aaron's project command center: a WPF / .NET 10 dashboard, extensible t
   - `docs/SUMMARY.md` (what it does) · `ARCHITECTURE.md` (what it's built from, and why) · `HANDOFF.md` (last
     session, next, bugs, gaps) · `ROADMAP.md` (agreed ideas in chunks, decided against) · `NOTES.md` (Aaron's);
   - contracts in `docs/design/`: `LAB.md` (The Lab: the frozen spec) · `LINK.md` (the link) · `PLUGINS.md` (plugin
-    API) · `MANIFEST.md` (catalyzer.json and the Lab marker).
+    API) · `MANIFEST.md` (catalyzer.json and the Lab marker) · `WEAVER.md` (Story Weaver's Mythos files).
 
 ## Running things on the PC (start here)
 ```bash

@@ -37,6 +37,43 @@ namespace Atlas
                     }
                     CloseFind(); _search.Text = "";
                     break;
+                case "weaver":
+                {
+                    // 2.29 Story Weaver: a sample world in a scratch folder, every page
+                    var dirw = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "atlas-weaver-sample", "Aurelian Drift");
+                    Weaver.Sample.Make(dirw);
+                    OpenWeaver(dirw);
+                    foreach (var v in new[] { "atrium", "persona", "chronos", "scaenae", "syndesmos", "mythos", "cosmos" })
+                    {
+                        WvGo(v, null, false);
+                        await Task.Delay(v == "mythos" ? 3500 : 1600); save("weaver-" + v);
+                    }
+                    LoadWorld(dirw);
+                    foreach (var (n, file) in new[] { ("Aethra Vael", "entry-persona"), ("Survey at Dawn", "entry-scene"), ("Kalyx", "entry-locus") })
+                    {
+                        WvOpen(_wm.Find(n));
+                        await Task.Delay(3000); save("weaver-" + file);
+                    }
+                    WvGo("astrolabe", null, false); await Task.Delay(6000); save("weaver-astrolabe");
+                    CloseWeaver();
+                    break;
+                }
+                case "weaver-world":
+                {
+                    // a real world (ATLAS_WEAVE_DIR = a project folder with a Mythos), read only in effect: every page, no edits
+                    var w = Environment.GetEnvironmentVariable("ATLAS_WEAVE_DIR");
+                    if (string.IsNullOrEmpty(w) || !Weaver.Mythos.Exists(w)) break;
+                    OpenWeaver(w);
+                    foreach (var v in new[] { "atrium", "persona", "ordo", "locus", "chronos", "scaenae", "syndesmos", "scripta" })
+                    {
+                        WvGo(v, null, false);
+                        await Task.Delay(1800); save("world-" + v);
+                    }
+                    foreach (var n in new[] { "Jakk", "Moar", "The SAR", "The Black Sand", "Stranger Beings" })
+                        if (_wm.Find(n) is Weaver.Entry e) { WvOpen(e); await Task.Delay(3200); save("world-entry-" + n.Replace(" ", "-").ToLowerInvariant()); }
+                    CloseWeaver();
+                    break;
+                }
                 case "settings":
                     foreach (var t in new[] { "general", "graphics", "places", "lab", "search", "storage", "connect", "plugins", "about" })
                     {

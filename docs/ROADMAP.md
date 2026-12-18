@@ -14,6 +14,12 @@ the local repo is where work happens, GitHub is only for publishing. Nothing ent
 - **The spec wins:** where an older chunk below disagrees with `docs/design/LAB.md`, the spec is right.
 
 ## Now
+### W — Story Weaver (Aaron, 2026-12-18; 2.29.0 built while he was away, waiting for his look)
+- Built: see SUMMARY → Story Weaver. Eternia is the first world (R70 done as its Mythos).
+- Next, when Aaron has looked: R80 pin stars on the Astrolabe (positions saved in weaver.json); R81 word goals per
+  scene and a writing streak; R82 MUSE "the story so far" per book; R83 CHORUS line by line, accept each line;
+  R84 the bible as a Doc/PDF; R85 Codex ideas that `became:` a world listed in its Atrium; R86 more kinds if he wants
+  them (creatures/fauna, languages).
 ### U — Done 2.28.0 (2026-12-13): search everything, docking + resize, the deck on the card grid, the Settings window, tray click
 - `_devSpace` keeps its name (decided 2026-12-13: principles 07's plain `_` rule inside repos). Ideas: search history / saved searches; a
   search box inside FILES; per-place rebuild on folder change (a watcher) instead of the 3-minute refresh.

@@ -135,6 +135,32 @@ also carries the rulebook every app follows (`principles/`), so the hub and its 
 - **`_Scrapped`:** Settings → The Lab shows its size and suggests a clean-up past 2% of the drive (at least 1 GB).
   Atlas never deletes.
 
+### Story Weaver (2.29)
+A place to write. A Literature project's story world — its **Mythos** — as one living compendium inside Atlas
+(the quill in the header, or WEAVE on a Literature card; files: `docs/design/WEAVER.md`).
+- **The rail:** ATRIUM (the world at a glance: pitch, counters, each book's words and tension line, a strip of the
+  timeline, what the story turns around, lately, make), PERSONAE, ORDINES, LOCI, RELICS, CHRONOS, SCAENAE,
+  SYNDESMOS, ASTROLABE, SCRIPTA, MYTHOS, COSMOS (your worlds).
+- **An entry:** its name, the gist, its facts in panels that flow (identity, looks, mind with a behaviour radar and
+  mood, the web of bonds with strengths, a star colour, a picture), then its sections — **every long text is a
+  Glyph page** (lists, tables, pictures; the tool bar shows while you write). Threads on the right: what it points
+  at and what points at it. Everything saves as you go; renames follow every reference.
+- **CHRONOS:** eras as bands, events as stars sized by weight, one sky or a lane per life / per place; wheel zooms,
+  drag pans, double-click makes an event there. **SCAENAE:** books on a shelf, each with its tension line across
+  its scenes, chapters as panels of scene cards (status light, words, tension). **SYNDESMOS:** a matrix of who is
+  bound to whom (bond colour, strength as light, shared scenes as rings). **MYTHOS:** the whole world compiled into
+  one document (the bible), EXPORT writes it to the project's Exports.
+- **ASTROLABE:** the world as a 3D sky (three.js in WebView2, bundled): GALAXY (places as star systems, the rest
+  orbiting where they belong, nebulae where much happens), CHRONOS (time along a helix), WEB (only the ties);
+  layers, find, click to follow a star's threads, double-click to open it. Its quality follows GRAPHICS.
+- **The Moirai** (free models: Ollama on this PC, or any OpenAI-compatible server, OpenRouter's free models by
+  default), each with its own settings (model, temperature, top-p, length, canon, style): DEMIURGE forges personae
+  (a new NPC from a prompt, or fills a profile), CHORUS writes dialogue in character and mood, MUSE writes any
+  section (a scene's draft from its beats), ONOMASTES makes Greek, Latin and star-born names (offline too).
+  Nothing changes until you accept it.
+- **Graphics:** FULL drifts the nebula, twinkles, blooms the sky; BALANCED keeps the glow; ECO and STATIC draw it
+  still and plain (the sky renders only when something changes).
+
 ### Starting and managing projects
 - **First-run welcome:** pick the projects folder; GitHub works through the PC's existing git sign-in (nothing
   stored).

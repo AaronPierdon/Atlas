@@ -24,8 +24,10 @@ namespace Atlas.Sdk
         /// 8 = file browsers (<see cref="IAtlasHost.AddFileBrowser"/>, <see cref="IFileBrowser"/>): Codex → DOCUMENTS
         ///     shows a plugin's browser (Nexus Explorer's); <see cref="DocEditorProvider.PopOut"/> opens a file in the
         ///     editor's own window.
+        /// 9 = <see cref="IDocText"/>: an editor that can also edit text that isn't a file of its own (Story Weaver's
+        ///     sections: every long text box in it is the plugin's editor).
         /// </summary>
-        public const int Version = 8;
+        public const int Version = 9;
     }
 
     /// <summary>
@@ -196,6 +198,24 @@ namespace Atlas.Sdk
         void FocusIn();
         /// <summary>Closed: let go of the file.</summary>
         void Close();
+    }
+
+    /// <summary>
+    /// API 9, optional on an <see cref="IDocEditor"/>: edit text that is not a file of its own (one section of a bigger
+    /// note). Atlas reads <see cref="Text"/> and saves it where it belongs; the editor never writes a file in this mode.
+    /// </summary>
+    public interface IDocText
+    {
+        /// <summary>Show this text. <paramref name="path"/> is where it belongs (pictures resolve beside it, colours by
+        /// its extension): never read or written.</summary>
+        void LoadText(string text, string path);
+        /// <summary>The text now (with the page's latest edits).</summary>
+        string Text { get; }
+        /// <summary>Atlas saved it: clean again.</summary>
+        void MarkSaved();
+        /// <summary>A small box among others (no line numbers, a smaller page font); effects = the moving light (off on
+        /// low graphics levels).</summary>
+        void SetCompact(bool compact, bool effects);
     }
 
     /// <summary>API 3. An on / off option a plugin shows in Settings.</summary>

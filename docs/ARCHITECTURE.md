@@ -256,6 +256,23 @@ Where each store lives is in [SUMMARY → Where its data lives](SUMMARY.md#where
 
 A plugin can add a file browser with `IAtlasHost.AddFileBrowser(plugin, FileBrowserProvider)`; `PluginHost.Browser` is the newest. `IFileBrowser` exposes `View`, `Navigate`, `SetPlaces` (with a section title, "ATLAS"), `Back` / `Forward`, `Opens` (label per file), `Menu` (extra right-click items), `SetLook` and the events Opened/Navigated/Notice. The app never references Nexus: the Atlas.Nexus plugin wraps Nexus.Kit's `NxFileBrowser` (NexusBrowser.cs). `DocEditorProvider.PopOut` (API 8) opens a file in the editor's own window (Glyph). CODEX → FILES (HubWindow.Documents.cs; Atlas's own list without the plugin) hosts the browser in a layer under the doc layer, so an opened document covers it.
 
+## Story Weaver (2.29)
+- `Weaver/Mythos.cs` — the model: `Kind`, `Schema` (folders, fields, default sections), `Entry` (front matter in
+  order, lead, `## sections`), `Mythos` (load, parse/format, atomic save, rename with references, links/backlinks,
+  edges, the story's order). `Weaver/Moirai.cs` — `WeaverConfig` (weaver.json) and the generators: one HTTP client
+  for Ollama's `/api/chat` and OpenAI-compatible `/chat/completions`, canon builder, prompts, `ApplyPersona`.
+  `Weaver/Names.cs` — offline names. `Weaver/WeaverParts.cs` — the controls (Nebula, EntryCard, WSlider, Radar,
+  TensionLine, ChronosView, WebMatrix, Loom, WText). `Weaver/Astrolabe.cs` + `Weaver/web/` — the sky.
+- `HubWindow.Weaver.cs` (shell, rail, routing, saving as you go, cosmos, atrium, kinds, bible, astrolabe),
+  `HubWindow.WeaverEntry.cs` (an entry: fields, sections, threads, the generators' flows and settings),
+  `HubWindow.WeaverViews.cs` (chronos, scaenae, syndesmos). The layer sits in `_center` under the document layer, so
+  a table or note opened from it shows on top; the info pane steps aside while it's open.
+- **Glyph everywhere** without referencing Nexus: SDK API 9 `IDocText` (an editor that takes loose text). The
+  Nexus plugin's `GlyphText` implements it; `WText` uses it, or falls back to a plain text box with no plugin.
+- **The sky** is three.js r170 bundled with esbuild into one script (`astrolabe.src.js` → `astrolabe.bundle.js`),
+  embedded in Atlas.exe and extracted to `%LOCALAPPDATA%\Atlas\astrolabe\<version>`, served by WebView2's virtual
+  host `astrolabe.atlas` (no network). Atlas posts the world as JSON; the page posts back `open` and `layout`.
+
 ## The Codex's items (2.16)
 
 `HubWindow.Codex.cs`. `Prefs.CodexFolder` (stored like places: `od:` inside OneDrive), `CodexAuto`, `CodexExtra`. `PlacePath` is the one place that resolves Ideas / Notes / Lists / Files: in "as is" mode they are the Codex folder's folders by name (`CodexChild`, marks ignored) and Files is the Codex folder; by hand they come from `Places`, Files defaulting to the Codex folder. `CodexItems()` feeds FILES's cards and the browser's ATLAS rail. IFileBrowser (API 8) also has `SetRail`, `RailCollapsed`/`RailToggled`, `Home`, `CanBack`, `AddMenu`/`RemoveMenu` (Atlas adds "atlas": Open in Atlas / a Glyph window, Open in Atlas for anything in a Lab project, Add to the Codex).

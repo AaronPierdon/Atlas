@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Astrolabe</title>
+<style>
+  :root { --bg: #05080c; --bg1: #0b1218; --panel: rgba(12,20,26,.72); --line: #1d3a40; --text: #d8fff2; --dim: #8fb7ad; --faint: #4f6e68;
+          --accent: #33ffbb; --select: #3fa8ff; --warn: #ffb347; --ok: #6dff8a; --danger: #ff4d6d; --font: 'Bahnschrift', 'Segoe UI', sans-serif; --mono: 'Cascadia Mono', 'Consolas', monospace; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font); user-select: none; }
+  #sky { position: absolute; inset: 0; }
+  #sky canvas { display: block; }
+  .labels { position: absolute; inset: 0; }
+  .nm { font: 600 11px var(--font); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; padding-left: 10px; opacity: .78; cursor: pointer;
+        text-shadow: 0 0 6px currentColor, 0 0 2px #000, 0 0 2px #000; transition: opacity .15s, font-size .15s; pointer-events: auto; }
+  .nm.k-event, .nm.k-relic { font-weight: 400; font-size: 10px; opacity: .6; }
+  .nm.k-locus { font-size: 12px; opacity: .9; }
+  .nm.hot { opacity: 1; font-size: 13px; }
+  .q-eco .nm, .q-static .nm { text-shadow: 0 0 2px #000; }
+
+  .deck { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; z-index: 5; }
+  #layouts { top: 14px; left: 16px; }
+  #layers { top: 52px; left: 16px; max-width: 46%; }
+  #right { position: absolute; top: 14px; right: 16px; display: flex; gap: 8px; align-items: center; z-index: 5; }
+  .btn, .chip { font: 600 11px var(--font); letter-spacing: .08em; padding: 6px 12px; cursor: pointer; color: var(--text);
+        background: color-mix(in srgb, var(--accent) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+        clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); transition: background .15s, border-color .15s; }
+  .btn:hover, .chip:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); }
+  .btn.on { color: var(--select); background: color-mix(in srgb, var(--select) 16%, transparent); border-color: var(--select); text-shadow: 0 0 8px var(--select); }
+  .chip { font: 500 10px var(--mono); padding: 4px 10px; color: var(--faint); display: flex; align-items: center; gap: 7px; }
+  .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+  .chip.on { color: var(--text); }
+  .chip.on i { background: var(--accent); box-shadow: 0 0 6px var(--accent), 0 0 12px var(--accent); }
+  .chip em { font-style: normal; color: var(--dim); }
+  #find { width: 220px; font: 13px var(--font); color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: 7px 12px; outline: none;
+        clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); }
+  #find:focus { border-color: var(--select); }
+  #find::placeholder { color: var(--faint); }
+
+  #head { position: absolute; left: 18px; bottom: 16px; z-index: 5; pointer-events: none; }
+  #title { font: 600 20px var(--font); letter-spacing: .12em; color: var(--text); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); }
+  #stats { font: 10px var(--mono); color: var(--faint); letter-spacing: .1em; margin-top: 2px; }
+  #hint { position: absolute; right: 18px; bottom: 16px; font: 10px var(--mono); color: var(--faint); letter-spacing: .08em; z-index: 5; pointer-events: none; text-align: right; }
+
+  #card { position: absolute; right: 16px; top: 64px; width: 300px; max-height: 60%; overflow: hidden; z-index: 6; padding: 14px 16px; background: var(--panel);
+          border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); backdrop-filter: blur(8px);
+          clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+          opacity: 0; transform: translateX(14px); pointer-events: none; transition: opacity .2s, transform .2s; }
+  .q-static #card, .q-eco #card { transition: none; backdrop-filter: none; }
+  #card.on { opacity: 1; transform: none; pointer-events: auto; }
+  #card .k { font: 10px var(--mono); letter-spacing: .1em; }
+  #card .t { font: 600 18px var(--font); margin: 4px 0 6px; }
+  #card .b { font: 12.5px var(--font); color: var(--dim); line-height: 1.4; max-height: 7.2em; overflow: hidden; }
+  #card .ls { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  #card .l { font: 10px var(--mono); padding: 2px 7px; border: 1px solid; cursor: pointer; opacity: .85; }
+  #card .l:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+  #card .more { font: 10px var(--mono); color: var(--faint); padding: 2px 4px; }
+  #card .go { margin-top: 12px; font: 600 11px var(--font); letter-spacing: .08em; color: var(--select); cursor: pointer; }
+  #card .go:hover { text-shadow: 0 0 8px var(--select); }
+</style>
+</head>
+<body>
+  <div id="sky"></div>
+  <div class="deck" id="layouts"></div>
+  <div class="deck" id="layers"></div>
+  <div id="right"><input id="find" placeholder="FIND A STAR..." spellcheck="false"><div class="btn" id="home" title="the whole sky">HOME</div></div>
+  <div id="card"></div>
+  <div id="head"><div id="title"></div><div id="stats"></div></div>
+  <div id="hint">DRAG TO TURN · RIGHT-DRAG TO PAN · WHEEL TO ZOOM<br>CLICK A STAR TO FOLLOW ITS THREADS · DOUBLE-CLICK TO OPEN</div>
+  <script src="astrolabe.bundle.js"></script>
+</body>
+</html>

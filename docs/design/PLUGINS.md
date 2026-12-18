@@ -103,6 +103,12 @@ have it).
 - **Live themes:** to repaint the app, register again with the same `Id`. The Nexus plugin does this every time Nexus's theme changes.
 - `Themes.Apply(id)` switches theme. `Themes.Changed` tells you when it changes.
 
+## Loose text (API 9)
+An `IDocEditor` may also implement `IDocText`: `LoadText(text, path)` shows text that isn't a file of its own (the
+path only places pictures and picks colours; it is never read or written), `Text` reads it back, `MarkSaved()`
+cleans it, `SetCompact(compact, effects)` makes it a small box among others. Story Weaver uses it for every long
+field. The Nexus plugin's Glyph implements it (`GlyphText`, registered only on hosts with API 9).
+
 ## Compatibility rules
 - `Api.Version` goes up only when the API gains something. Existing members are never removed or changed.
 - Atlas won't start a plugin whose `MinApi` is higher than the host's API version, and shows why in Settings.

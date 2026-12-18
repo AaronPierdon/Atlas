@@ -14,7 +14,7 @@
     <ApplicationIcon>Assets\catalyzer.ico</ApplicationIcon>
     <Product>Atlas</Product>
     <AssemblyTitle>Atlas</AssemblyTitle>
-    <Version>2.28.1</Version>
+    <Version>2.29.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Atlas.Tests" />
@@ -27,5 +27,10 @@
     <PackageReference Include="Microsoft.Identity.Client" Version="4.92.0" />
     <PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.92.0" />
     <Resource Include="Assets\catalyzer.ico" />
+    <!-- 2.29 Story Weaver: the Astrolabe (three.js in WebView2), its page and script embedded and extracted at first use -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2849.39" />
+    <EmbeddedResource Include="Weaver\web\index.html" LogicalName="Atlas.Weaver.web.index.html" />
+    <EmbeddedResource Include="Weaver\web\astrolabe.bundle.js" LogicalName="Atlas.Weaver.web.astrolabe.bundle.js" />
+    <None Remove="Weaver\web\**" />
   </ItemGroup>
 </Project>

@@ -3,7 +3,27 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-13 (2): 2.28.1, readiness check for Monday
+## Last session — 2026-12-18: STORY WEAVER (Atlas 2.29.0, SDK API 9, Nexus plugin 1.4.0)
+Aaron (04:34, then away): build "Story Weaver" in Atlas, polished, a cool place to write, Glyph in every text box,
+free-model generators with settings, a 3D eye-candy star map, Greek/Latin/sci-fi names; Catalyzer/Glyph look,
+simple on low-end PCs. Built in full (SUMMARY → Story Weaver; contract `docs/design/WEAVER.md`):
+- Mythos files per Literature project; rail ATRIUM · PERSONAE · ORDINES · LOCI · RELICS · CHRONOS · SCAENAE ·
+  SYNDESMOS · ASTROLABE · SCRIPTA · MYTHOS · COSMOS; entry editor (fields in panels, radar, bonds, sections as Glyph
+  pages, threads); Moirai DEMIURGE / CHORUS / MUSE / ONOMASTES with per-generator settings (Ollama or
+  OpenAI-compatible; key in `WeaverKey`); the Astrolabe (three.js in WebView2, GALAXY / CHRONOS / WEB).
+- SDK API 9 `IDocText`; Nexus plugin `GlyphText` (compact: the page's tool bar shows only while writing).
+- **Eternia seeded** as the first world (R70): 88 entries from the OneNote notebook, the series summary, the SAR
+  docs, Story Scraps and the Stranger Beings (pictures downscaled into `Mythos\Images`). Aaron's prose "The sand was
+  black" is the draft of scene *The Black Sand*. Conflicts in the notes are listed in *Scripta → Open Questions*
+  (Jakk/Jack/Amos, Moar/Mator, Omitron/Omicron, Som). Book titles are working titles.
+- Snapshots: `--scenes weaver` (a sample world in %TEMP%), `weaver-world` (ATLAS_WEAVE_DIR). Tests 166 (WeaverTests).
+- **Not installed** (installing restarts Atlas). The Astrolabe was checked in Chrome (RenderTargetBitmap can't see
+  WebView2); look at it on the PC once installed.
+- Next ideas (ROADMAP W): drag a star to pin it; per-scene word goals; a "story so far" Muse summary per book; the
+  Chorus speaking a scene line by line; export the bible as a Doc/PDF; Codex ideas tagged `became: <world>` shown in
+  the Atrium.
+
+## Earlier — 2026-12-13 (2): 2.28.1, readiness check for Monday
 - Search's PDF / Office words never worked: Windows Search's SQL has no `IN` (every query failed, logged as
   "windows index: One or more errors"). Now an OR chain; checked against the real index.
 - Readiness check (log, version, autostart): installed Atlas was still 2.26.0; Atlas is not in Windows' Run key

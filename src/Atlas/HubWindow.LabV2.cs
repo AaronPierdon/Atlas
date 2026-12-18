@@ -110,8 +110,8 @@ namespace Atlas
             var subs = new WrapPanel();
             var tools = new WrapPanel();
             int subCount = 0, subLit = -1;
-            void Main(string id, string label, string glyph, string tip) => head.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; Prefs.Save(x => x.Tab = id); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: Tab == id, height: 30, tip: tip) { Margin = new Thickness(0, 0, 8, 6) });
-            void Sub(string label, bool on, Action pick, string glyph = null) { if (on) subLit = subCount; subCount++; subs.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; pick(); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: on, height: 26) { Margin = new Thickness(0, 2, 6, 6) }); }
+            void Main(string id, string label, string glyph, string tip) => head.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; CloseWeaver(); Prefs.Save(x => x.Tab = id); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: Tab == id, height: 30, tip: tip) { Margin = new Thickness(0, 0, 8, 6) });
+            void Sub(string label, bool on, Action pick, string glyph = null) { if (on) subLit = subCount; subCount++; subs.Children.Add(new CzButton(label, () => { if (!CloseDoc()) return; CloseWeaver(); pick(); BuildTabBar(); RebuildButtons(); Filter(); }, glyph, primary: on, height: 26) { Margin = new Thickness(0, 2, 6, 6) }); }
             // Atlas, the front end to Me (2026-12-06): ATLAS · CODEX · CATALYZER (its LAB, SOFTWARE for code) · WAREHOUSE
             Main("atlas", null, "\uE909", "HOME  //  FIND ANYTHING  ·  BROWSE  ·  STORAGE HEALTH");   // icon only: the home button
             Main("cabinet", "CODEX", "\uE8F1", "IDEAS, NOTES, LISTS (THE FILE CABINET)");
