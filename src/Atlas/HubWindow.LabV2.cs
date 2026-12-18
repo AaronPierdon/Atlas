@@ -199,6 +199,7 @@ namespace Atlas
             var list = new List<MenuEntry>();
             if (LabItemOf(p) is not LabV2.Item it) return list;
             list.Add(new MenuEntry { Text = "Open its Lab folder", Glyph = "", Run = () => OpenLabFolder(it) });
+            list.Add(new MenuEntry { Text = "Rename…", Glyph = "\uE8AC", Hint = "title + Lab folder", Run = () => RenameLabProjectDialog(p, it) });
             list.Add(new MenuEntry { Text = "Group…", Glyph = "\uE8F1", Hint = it.Group != null ? "in " + (GroupName(it.Group) ?? "a group") : "in no group", Run = () => GroupMenu(this, it.Group, id => SetProjectGroup(it, id)) });
             if (it.IsCode && IsRepo(p))
             {

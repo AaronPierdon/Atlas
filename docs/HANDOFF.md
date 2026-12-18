@@ -3,7 +3,19 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-18 (2): Story Weaver's GUIDE and tips (Atlas 2.29.1)
+## Last session — 2026-12-18 (3): RENAME… for Lab projects (Atlas 2.30.0)
+- Aaron (07:10): "add the ability to quickly rename lab projects… do it for me programmatically". R76 part 1 built:
+  a Lab project card's menu has **Rename…** (title + Lab folder). `Lab/LabRename.cs` (no UI, tested): checks first
+  (empty, control characters, > 80 characters, a folder clash: nothing touched), then the Lab folder (the folder name is
+  the title made safe: `Symbion: X` → `Symbion- X`; a case-only change steps through a temp name), the history file
+  (`<name>.bundle` follows the name), the marker's `name`, the repo's catalyzer.json `name` (other keys kept; refused
+  if it has comments), and the vault remote (`Vault.Follow`). The id never changes. Settings keyed by folder (order,
+  hidden, extra, card colours) follow (`MoveFolderPrefs`). Dialog: `HubWindow.LabRename.cs`, with a live preview.
+- Not in it (R76's later parts): the source folder, GitHub, the code. Tests: LabRenameTests (3).
+- Used by hand the same morning: Literature › Eternia + Symbion Temp → **Symbion**; Software › GalacticLegacy →
+  **Symbion** (Symbion.bundle; the repo folder stays GalacticLegacy). Not snapshotted (menu item + dialog only).
+
+## Earlier — 2026-12-18 (2): Story Weaver's GUIDE and tips (Atlas 2.29.1)
 - Aaron: a legend / how-to button, hover tips on every text box and label, a quality pass.
 - GUIDE in the Weaver's header (F1, or click the crest; shows itself once on first open): HOW TO in six steps, THE
   PANES (click one to go), THE WORDS (every Latin/Greek name), AN ENTRY's anatomy, KEYS & MOUSE, GRAPHICS.

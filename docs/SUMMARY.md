@@ -30,6 +30,8 @@ did, in the same dialog; CLONE FROM GITHUB and ADD AN EXISTING FOLDER sit at its
 screen (Codifier stays the name for the code's own assets). **Size sliders** in the header: UI zooms the whole
 window, CRD scales the cards (Ctrl + / - / 0, Ctrl + wheel over the cards). Next: chunk S, `docs/design/DECK.md`.
 
+**Rename a Lab project** (2.30): a Lab card's menu → **Rename…**: the title and the Lab folder (made safe for Windows), its history file, the repo's catalyzer.json name and vault remote follow; the id never changes. The source folder, GitHub and the code keep their names (ROADMAP R76).
+
 **⌬ Catalyzer** (2.21): a Lab project's own folder (its marker, history file, doc copies, backups) is `⌬ Catalyzer` (the app-data mark), like the Lab's top folders. `_Catalyzer` from before still reads; on start Atlas renames each project's `_Catalyzer` once, and a repo's OneDrive link follows its history file on the rescan.
 
 **Catalyzer is now Atlas** (2.20): the app, its exe (Atlas.exe), install folder (%LOCALAPPDATA%\Programs\Atlas), settings (%APPDATA%\Atlas), data (%LOCALAPPDATA%\Atlas), solution, projects, namespaces and SDK (IAtlasHost, IAtlasPlugin, AtlasTheme). CATALYZER stays the name of the Lab section (idea → project → product) and CODIFIER its code side. The first start copies settings and data from the old Catalyzer folders (Legacy.cs); the installer retires the old Catalyzer copy and carries its start-at-sign-in entries over. File formats keep their names: `.catalyzer\` (the link, the principles), `catalyzer.json`, the Lab's `_Catalyzer` folders, the CATALYZER_* environment variables.

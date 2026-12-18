@@ -150,6 +150,9 @@ the Dev Status doc is already the report.
     `.catalyzer\`, `catalyzer.json`, `_Catalyzer`, history in CHANGELOGs, NOTES.md), then build, tests and snapshots
     before anything is committed;
   - a summary at the end: every place renamed, anything it couldn't, and how to undo it.
+  - **Part 1 done in 2.30.0 (2026-12-18)**: Rename… on any Lab card: title, Lab folder, history file, marker, the
+    repo's catalyzer.json name, vault remote, settings keyed by folder (`Lab/LabRename.cs`). Steps 1, 2, 4 and the code
+    are still to do.
   - Size: L
 - **R37 The Nexus polisher agent**: given an app, snapshot every screen, check against the Nexus skills (nexus-ui,
   nexus-adopt), fix what's off, report with before / after shots. First experiment: one app, judge the output.

@@ -14,7 +14,7 @@
     <ApplicationIcon>Assets\catalyzer.ico</ApplicationIcon>
     <Product>Atlas</Product>
     <AssemblyTitle>Atlas</AssemblyTitle>
-    <Version>2.29.1</Version>
+    <Version>2.30.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Atlas.Tests" />
