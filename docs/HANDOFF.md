@@ -3,7 +3,18 @@
 The baton between chats, and Claude's working list. Short and current: each chat rewrites *Last session* and keeps
 the lists true. History is in git, not here.
 
-## Last session — 2026-12-18: STORY WEAVER (Atlas 2.29.0, SDK API 9, Nexus plugin 1.4.0)
+## Last session — 2026-12-18 (2): Story Weaver's GUIDE and tips (Atlas 2.29.1)
+- Aaron: a legend / how-to button, hover tips on every text box and label, a quality pass.
+- GUIDE in the Weaver's header (F1, or click the crest; shows itself once on first open): HOW TO in six steps, THE
+  PANES (click one to go), THE WORDS (every Latin/Greek name), AN ENTRY's anatomy, KEYS & MOUSE, GRAPHICS.
+  `HubWindow.WeaverGuide.cs` holds the words; the same text feeds the tips (`WvTip`: 450 ms in, 20 s to read).
+- Tips on the rail, page titles, counters, cards, every field label and editor (`WvFieldHelp`), every section box
+  (`WvSectionHelp`; slower on the writing area), threads, generators, timeline, scene cards, tension lines, matrix.
+- Quality: a hovered star that isn't drawn can't crash CHRONOS; the nebula/crest/timeline clocks wake again when
+  the graphics level goes back to FULL; the list filter resets per page; an entry changed on disk while open isn't
+  overwritten unseen (warns once; RELOAD or save again); snapshots never use up the first-time guide.
+
+## Earlier — 2026-12-18: STORY WEAVER (Atlas 2.29.0, SDK API 9, Nexus plugin 1.4.0)
 Aaron (04:34, then away): build "Story Weaver" in Atlas, polished, a cool place to write, Glyph in every text box,
 free-model generators with settings, a 3D eye-candy star map, Greek/Latin/sci-fi names; Catalyzer/Glyph look,
 simple on low-end PCs. Built in full (SUMMARY → Story Weaver; contract `docs/design/WEAVER.md`):

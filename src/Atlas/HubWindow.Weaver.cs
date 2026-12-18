@@ -34,7 +34,7 @@ namespace Atlas
         private TextBlock _wvTitle, _wvSub, _wvStats, _wvSaved;
         private readonly Stack<(string view, Entry e)> _wvBack = new Stack<(string, Entry)>();
         private DispatcherTimer _wvTimer;
-        private bool _wvPending;
+        private bool _wvPending, _wvForce;
         private Astrolabe _astro;
 
         private bool WeaverOpen => _wv != null && _wv.Visibility == Visibility.Visible;
@@ -72,6 +72,7 @@ namespace Atlas
             else WvGo("cosmos", null, remember: false);
             _wv.Visibility = Visibility.Visible;
             PlaceInfo();
+            if (!Prefs.Value.WeaverGuided) { Prefs.Save(x => x.WeaverGuided = true); Dispatcher.BeginInvoke(new Action(WeaverGuide), DispatcherPriority.Background); }
             if (!Cz.Still)
             {
                 _wv.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)));
@@ -142,7 +143,8 @@ namespace Atlas
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             head.ColumnDefinitions.Add(new ColumnDefinition());
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var crest = new Crest { Width = 46, Height = 46, Margin = new Thickness(0, 0, 14, 0) };
+            var crest = WvTip(new Crest { Width = 46, Height = 46, Margin = new Thickness(0, 0, 14, 0), IsHitTestVisible = true, Cursor = Cursors.Hand }, "STORY WEAVER  //  CLICK FOR THE GUIDE");
+            crest.MouseLeftButtonUp += (s, e) => WeaverGuide();
             head.Children.Add(crest);
             var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             _wvSub = Cz.Mono("STORY WEAVER", 9.5, "CzAccentBrush");
@@ -151,10 +153,13 @@ namespace Atlas
             names.Children.Add(_wvTitle);
             _wvStats = Cz.Mono("", 9.5, "CzTextFaintBrush");
             names.Children.Add(_wvStats);
+            WvTip(_wvTitle, "THE WORLD YOU'RE IN  //  COSMOS (BOTTOM OF THE RAIL) SWITCHES WORLDS");
+            WvTip(_wvStats, "WHAT'S IN THIS WORLD, AND EVERY WORD WRITTEN IN IT");
             Grid.SetColumn(names, 1); head.Children.Add(names);
             var tools = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             _wvSaved = Cz.Mono("", 9.5, "CzTextFaintBrush"); _wvSaved.VerticalAlignment = VerticalAlignment.Center; _wvSaved.Margin = new Thickness(0, 0, 14, 0);
-            tools.Children.Add(_wvSaved);
+            tools.Children.Add(WvTip(_wvSaved, "EVERYTHING SAVES BY ITSELF A MOMENT AFTER YOU STOP TYPING  //  CTRL+S SAVES NOW"));
+            tools.Children.Add(new CzButton("GUIDE", WeaverGuide, "\uE897", height: 28, tip: "WHAT EVERY PANE AND WORD IS, AND HOW TO USE IT  //  F1") { Margin = new Thickness(0, 0, 6, 0) });
             tools.Children.Add(new CzButton("FIND", () => WvFind(), "\uE721", height: 28, tip: "ANY ENTRY BY NAME  //  CTRL+K") { Margin = new Thickness(0, 0, 6, 0) });
             tools.Children.Add(new CzButton("MOIRAI", () => MoiraiSettings(null), "\uE945", height: 28, tip: "THE GENERATORS: MODELS AND SETTINGS") { Margin = new Thickness(0, 0, 6, 0) });
             tools.Children.Add(new CzButton("FOLDER", () => { if (_wm == null) return; if (_wvEntry?.Path != null) Launch.Shell("explorer.exe", "/select,\"" + _wvEntry.Path + "\""); else Launch.Shell("explorer.exe", "\"" + _wm.Root + "\""); }, "\uE838", height: 28, tip: "THE MYTHOS FOLDER") { Margin = new Thickness(0, 0, 6, 0) });
@@ -178,6 +183,7 @@ namespace Atlas
             _wv.PreviewKeyDown += (s, e) =>
             {
                 if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control) { WvFind(); e.Handled = true; }
+                else if (e.Key == Key.F1 && !DialogOpen) { WeaverGuide(); e.Handled = true; }
                 else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control) { WvFlush(); e.Handled = true; }
                 else if (e.Key == Key.Escape && !(Keyboard.FocusedElement is TextBox) && !DialogOpen) { WvBackStep(); e.Handled = true; }
             };
@@ -257,7 +263,8 @@ namespace Atlas
             g.Children.Add(row);
             g.MouseEnter += (s, e) => { if (!on) glass.Lit = 0.5; };
             g.MouseLeave += (s, e) => { if (!on) glass.Lit = 0; };
-            g.MouseLeftButtonUp += (s, e) => { e.Handled = true; WvGo(id, null); };
+            g.MouseLeftButtonUp += (s, e) => { e.Handled = true; _wvFilter = ""; WvGo(id, null); };
+            WvTip(g, (WvViewHelp.TryGetValue(id, out var help) ? help : latin + " — " + plain) + (count is int cnt ? "\n\n" + cnt + " IN THIS WORLD" : ""));
             return g;
         }
 
@@ -347,6 +354,15 @@ namespace Atlas
             if (!_wvPending && !textDirty) return;
             try
             {
+                // changed on disk since we read it (another editor, a sync): don't overwrite it unseen
+                if (_wvEntry.Path != null && File.Exists(_wvEntry.Path) && File.GetLastWriteTimeUtc(_wvEntry.Path) > _wvEntry.Changed.AddSeconds(2) && !_wvForce)
+                {
+                    _wvForce = true;
+                    if (_wvSaved != null) { _wvSaved.Text = "CHANGED ON DISK  //  RELOAD (RIGHT) OR KEEP TYPING TO OVERWRITE IT"; _wvSaved.SetResourceReference(TextBlock.ForegroundProperty, "CzWarnBrush"); }
+                    Say("THIS ENTRY CHANGED ON DISK  //  RELOAD TO READ IT, OR SAVE AGAIN TO KEEP YOURS");
+                    return;
+                }
+                _wvForce = false;
                 if (_wvLead != null) _wvEntry.Lead = _wvLead.Text;
                 foreach (var (sec, box) in _wvBoxes) _wvEntry.SetText(sec, box.Text);
                 _wm.Save(_wvEntry);
@@ -375,7 +391,7 @@ namespace Atlas
         // ------------------------------------------------------------------ shared pieces
 
         /// <summary>A titled glass panel.</summary>
-        private static Grid WvPanel(string title, string note, UIElement body, Color? tint = null, Thickness? margin = null, FrameworkElement right = null)
+        private static Grid WvPanel(string title, string note, UIElement body, Color? tint = null, Thickness? margin = null, FrameworkElement right = null, string tip = null)
         {
             var g = new Grid { Margin = margin ?? new Thickness(0, 0, 0, 14) };
             g.Children.Add(new Glass { Cut = 10, Tint = tint, Brackets = true });
@@ -384,6 +400,7 @@ namespace Atlas
             if (right != null) { DockPanel.SetDock(right, Dock.Right); head.Children.Add(right); }
             var t = Cz.Mono(title.ToUpperInvariant(), 10, "CzAccentBrush");
             if (tint is Color c) t.Foreground = c.Mix(Cz.T.Text, 0.2).Brush();
+            if (tip != null) WvTip(t, tip);
             head.Children.Add(t);
             if (note != null) { var n = Cz.Mono("  //  " + note.ToUpperInvariant(), 9, "CzTextFaintBrush"); head.Children.Add(n); }
             sp.Children.Add(head);
@@ -399,6 +416,7 @@ namespace Atlas
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             foreach (var t in tools.Reverse()) { t.Margin = new Thickness(6, 0, 0, 0); DockPanel.SetDock(t, Dock.Right); g.Children.Add(t); }
             var h = Cz.Text("", 24, "CzTextBrush", "CzFontHead", FontWeights.SemiBold); Decode.Play(h, latin, 0, 0.35);
+            WvTip(h, WvViewHelp.Values.FirstOrDefault(v => v.StartsWith(latin + " ", StringComparison.Ordinal)) ?? plain);
             sp.Children.Add(h);
             var p = Cz.Mono("  //  " + plain, 10, "CzTextFaintBrush"); p.VerticalAlignment = VerticalAlignment.Bottom; p.Margin = new Thickness(8, 0, 0, 6);
             sp.Children.Add(p);
@@ -483,6 +501,7 @@ namespace Atlas
             g.Children.Add(sp);
             g.MouseEnter += (s, e) => glass.Lit = 0.8; g.MouseLeave += (s, e) => glass.Lit = 0;
             g.MouseLeftButtonUp += (s, e) => { e.Handled = true; click(); };
+            WvTip(g, n.ToString("#,0") + "  " + label + "  //  CLICK TO SEE THEM");
             return g;
         }
 
@@ -514,7 +533,8 @@ namespace Atlas
                 }
                 var fake = new Entry { Kind = Kind.Locus }; fake.Set("name", it.Name); fake.Set("epithet", blurb);
                 var folder = it.Folder;
-                wrap.Children.Add(new EntryCard(fake, facts, () => { if (Mythos.Exists(folder)) { LoadWorld(folder); WvGo("atrium", null, false); } else WeaveNew(folder); }, 360, 150));
+                wrap.Children.Add(WvTip(new EntryCard(fake, facts, () => { if (Mythos.Exists(folder)) { LoadWorld(folder); WvGo("atrium", null, false); } else WeaveNew(folder); }, 360, 150),
+                    it.Name.ToUpperInvariant() + "  //  " + (woven ? "OPEN THIS WORLD" : "NOT WOVEN YET: CLICK TO GIVE IT A MYTHOS (ASKS FIRST)") + "\n" + folder));
             }
             if (items.Count == 0) sp.Children.Add(Para("NO LITERATURE PROJECTS IN THE LAB YET  //  NEW WORLD MAKES ONE (THE LAB'S ADD PROJECT, AS LITERATURE)", 12, "CzTextFaintBrush"));
             sp.Children.Add(wrap);
@@ -531,7 +551,7 @@ namespace Atlas
             var pitch = new StackPanel();
             var logline = Cz.Text(string.IsNullOrWhiteSpace(m.Config.Logline) ? "No logline yet. What is this world, in two sentences?" : m.Config.Logline, 16, string.IsNullOrWhiteSpace(m.Config.Logline) ? "CzTextFaintBrush" : "CzTextBrush");
             logline.TextWrapping = TextWrapping.Wrap; logline.TextTrimming = TextTrimming.None; logline.MaxWidth = 1100; logline.HorizontalAlignment = HorizontalAlignment.Left;
-            pitch.Children.Add(logline);
+            pitch.Children.Add(WvTip(logline, "THE LOGLINE: THE WORLD IN TWO SENTENCES  //  EDIT CHANGES IT, WITH THE GENRE AND THE CLOCK. THE GENERATORS READ IT FIRST."));
             var pitchEdit = new CzButton("EDIT", () => EditPitch(), "\uE70F", height: 24) { HorizontalAlignment = HorizontalAlignment.Right };
             root.Children.Add(WvPanel("THE WORLD", (string.IsNullOrWhiteSpace(m.Config.Genre) ? "GENRE NOT SET" : m.Config.Genre) + "  ·  CLOCK: " + (m.Config.Clock ?? "year"), pitch, T.Accent, right: pitchEdit));
             // the counters
@@ -578,13 +598,14 @@ namespace Atlas
                 meter.Children.Add(Cz.Mono(words.ToString("#,0") + (target > 0 ? " / " + target.ToString("#,0") : "") + " WORDS", 9.5, "CzTextDimBrush"));
                 if (target > 0) meter.Children.Add(new WSlider(Math.Min(100, 100.0 * words / target), null) { Tint = c, IsHitTestVisible = false, Margin = new Thickness(0, 4, 0, 0) });
                 Grid.SetColumn(meter, 2); row.Children.Add(meter);
-                row.MouseLeftButtonUp += (s, e) => { if (e.Handled) return; WvGo("scaenae", null); _ = b; };
+                row.MouseLeftButtonUp += (s, e) => { if (e.Handled) return; _wvBook = b; WvGo("scaenae", null); };
+                WvTip(row, b.Name.ToUpperInvariant() + "  //  ITS TENSION LINE (A STAR PER SCENE: CLICK ONE TO OPEN IT) AND ITS WORDS" + (target > 0 ? " AGAINST ITS TARGET" : "") + "  ·  CLICK THE ROW FOR SCAENAE");
                 writing.Children.Add(row);
             }
             left.Children.Add(WvPanel("THE MANUSCRIPT", books.Count + " BOOKS  ·  " + m.Of(Kind.Scene).Sum(s => Mythos.CountWords(s.Text("Draft"))).ToString("#,0") + " WORDS DRAFTED", writing, T.Select));
 
             // a strip of the timeline
-            var strip = new ChronosView { M = m, Compact = true, Height = 70, Open = WvOpen, Cursor = Cursors.Hand };
+            var strip = WvTip(new ChronosView { M = m, Compact = true, Height = 70, Open = WvOpen, Cursor = Cursors.Hand }, "THE WHOLE TIMELINE IN A STRIP  //  CLICK A STAR TO OPEN THE EVENT, ELSEWHERE FOR CHRONOS");
             strip.MouseLeftButtonUp += (s, e) => { if (!e.Handled) WvGo("chronos", null); };
             left.Children.Add(WvPanel("CHRONOS", m.Of(Kind.Event).Count() + " EVENTS  ·  " + m.Config.Eras.Count + " ERAS", strip, Wv.KindColor(Kind.Event)));
 
@@ -608,6 +629,7 @@ namespace Atlas
                 var dot = new StarDot(Wv.Of(e), 3) { Width = 14, Height = 14, Margin = new Thickness(0, 0, 8, 0) }; r.Children.Add(dot);
                 r.Children.Add(Cz.Text(e.Name, 12.5));
                 r.MouseLeftButtonUp += (s, a) => WvOpen(e);
+                WvTip(r, e.Name.ToUpperInvariant() + "  ·  " + Schema.Singular(e.Kind).ToUpperInvariant() + "\n" + e.Blurb);
                 recent.Children.Add(r);
             }
             if (recent.Children.Count == 0) recent.Children.Add(Para("NOTHING YET", 11.5, "CzTextFaintBrush"));
@@ -633,6 +655,7 @@ namespace Atlas
                 nm.Children.Add(Cz.Text(g.name, 12, "CzTextBrush", "CzFontHead", FontWeights.SemiBold));
                 nm.Children.Add(Cz.Mono((s.Provider == "openai" ? "ONLINE · " + (s.Model ?? "DEFAULT") : "LOCAL · " + (s.Model ?? Cabinet.LocalAi.Model)).ToUpperInvariant() + "  ·  T " + s.Temperature.ToString("0.0#"), 8.5, "CzTextFaintBrush"));
                 r.Children.Add(nm);
+                WvTip(nm, g.name + "  //  " + g.does + "\n\nThe model and temperature it uses now. ⚙ opens its settings.");
                 ai.Children.Add(r);
             }
             right.Children.Add(WvPanel("MOIRAI", "THE GENERATORS", ai, T.Warn));
@@ -695,6 +718,7 @@ namespace Atlas
             // filter + sort
             var bar = new DockPanel { Margin = new Thickness(4, 0, 0, 14) };
             var (frow, fbox) = WvLine(_wvFilter, "Filter " + latin.ToLowerInvariant() + "...", 13, 32); frow.Width = 300;
+            WvTip(frow, "FILTER  //  BY NAME, BLURB OR ANY FACT (TYPE \"RIVAL\", \"DESERT\", \"DRAFT\"...)");
             DockPanel.SetDock(frow, Dock.Left); bar.Children.Add(frow);
             var sorts = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             var sortKeys = new List<(string id, string label)> { ("name", "A–Z"), ("recent", "RECENT"), ("threads", "THREADS") };
@@ -728,7 +752,7 @@ namespace Atlas
             }
             foreach (var (id, label) in sortKeys)
             {
-                var b = new CzButton(label, null, null, primary: _wvSort == id, height: 26) { Margin = new Thickness(0, 0, 6, 0) };
+                var b = new CzButton(label, null, null, primary: _wvSort == id, height: 26, tip: id switch { "name" => "SORT BY NAME", "recent" => "SORT BY WHAT YOU CHANGED LAST", "threads" => "SORT BY HOW CONNECTED (THE MOST THREADS FIRST)", "role" => "SORT BY ROLE: PROTAGONIST FIRST", _ => "SORT BY KIND" }) { Margin = new Thickness(0, 0, 6, 0) };
                 b.Click = () => { _wvSort = id; WvGo(_wvView, null, false); };
                 sorts.Children.Add(b);
             }
@@ -758,7 +782,7 @@ namespace Atlas
             }
             int threads = m.Backlinks(e).Count + m.Links(e).Count;
             if (threads > 0) facts += (facts == "" ? "" : "  ·  ") + threads + " THREADS";
-            return new EntryCard(e, facts, () => WvOpen(e), extra: extra);
+            return WvTip(new EntryCard(e, facts, () => WvOpen(e), extra: extra), e.Name.ToUpperInvariant() + (e.Get("epithet") is string ep && ep != "" ? ", " + ep : "") + "\n" + (e.Lead ?? "").Trim() + "\n\n" + (facts == "" ? "" : facts + "\n") + "CLICK TO OPEN");
         }
 
         private static Tone MoodTone(string mood) => (mood ?? "").ToLowerInvariant() switch
@@ -933,7 +957,7 @@ namespace Atlas
     public sealed class Crest : FrameworkElement
     {
         private double _t;
-        public Crest() { IsHitTestVisible = false; Cz.Tick(this, dt => { if (Visuals.Level != VisualLevel.Full) return false; _t += dt; InvalidateVisual(); return true; }, 30, Pace.Ambient); }
+        public Crest() { IsHitTestVisible = false; Cz.Tick(this, dt => { if (Visuals.Level == VisualLevel.Full) { _t += dt; InvalidateVisual(); } return true; }, 30, Pace.Ambient); }
         protected override void OnRender(DrawingContext dc)
         {
             var T = Cz.T; double w = ActualWidth, h = ActualHeight; var c = new Point(w / 2, h / 2); double r = Math.Min(w, h) / 2 - 2;

@@ -42,6 +42,7 @@ namespace Atlas
                     // 2.29 Story Weaver: a sample world in a scratch folder, every page
                     var dirw = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "atlas-weaver-sample", "Aurelian Drift");
                     Weaver.Sample.Make(dirw);
+                    var guided0 = Prefs.Value.WeaverGuided; Prefs.Value.WeaverGuided = true;
                     OpenWeaver(dirw);
                     foreach (var v in new[] { "atrium", "persona", "chronos", "scaenae", "syndesmos", "mythos", "cosmos" })
                     {
@@ -56,6 +57,7 @@ namespace Atlas
                     }
                     WvGo("astrolabe", null, false); await Task.Delay(6000); save("weaver-astrolabe");
                     CloseWeaver();
+                    Prefs.Save(x => x.WeaverGuided = guided0);
                     break;
                 }
                 case "weaver-world":
@@ -63,7 +65,10 @@ namespace Atlas
                     // a real world (ATLAS_WEAVE_DIR = a project folder with a Mythos), read only in effect: every page, no edits
                     var w = Environment.GetEnvironmentVariable("ATLAS_WEAVE_DIR");
                     if (string.IsNullOrEmpty(w) || !Weaver.Mythos.Exists(w)) break;
+                    var guided = Prefs.Value.WeaverGuided;   // a snapshot mustn't use up Aaron's first-time guide
+                    Prefs.Value.WeaverGuided = true;
                     OpenWeaver(w);
+                    WeaverGuide(); await Task.Delay(2500); save("world-guide"); _dialogHost.Visibility = Visibility.Collapsed;
                     foreach (var v in new[] { "atrium", "persona", "ordo", "locus", "chronos", "scaenae", "syndesmos", "scripta" })
                     {
                         WvGo(v, null, false);
@@ -74,6 +79,7 @@ namespace Atlas
                     WvGo("astrolabe", null, false); await Task.Delay(9000);
                     if (_astro != null) await _astro.Capture(System.IO.Path.Combine(dir, "scene-world-sky.png"));
                     CloseWeaver();
+                    Prefs.Save(x => x.WeaverGuided = guided);
                     break;
                 }
                 case "settings":

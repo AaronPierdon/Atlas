@@ -139,6 +139,7 @@ namespace Atlas
         public string WeaverLanes { get; set; }
         public string WeaverSky { get; set; }
         public string WeaverKey { get; set; }
+        public bool WeaverGuided { get; set; }   // the guide showed itself once
     }
 
     public sealed class CardColorPref

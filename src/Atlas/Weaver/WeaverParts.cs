@@ -78,7 +78,8 @@ namespace Atlas.Weaver
         {
             IsHitTestVisible = false;
             ThemeService.I.Changed += () => { _stars = null; InvalidateVisual(); };
-            Cz.Tick(this, dt => { if (Visuals.Level != VisualLevel.Full) return false; _t += dt; InvalidateVisual(); return true; }, 20, Pace.Ambient);
+            // Pace.Ambient stops below FULL by itself (and wakes again when the level comes back)
+            Cz.Tick(this, dt => { if (Visuals.Level == VisualLevel.Full) { _t += dt; InvalidateVisual(); } return true; }, 20, Pace.Ambient);
         }
         private void Build(Size s)
         {
@@ -359,7 +360,7 @@ namespace Atlas.Weaver
         public ChronosView()
         {
             ClipToBounds = true; Cursor = Cursors.Cross; Focusable = false;
-            Cz.Tick(this, dt => { if (Visuals.Level != VisualLevel.Full) return false; _t += dt; InvalidateVisual(); return true; }, 24, Pace.Ambient);
+            Cz.Tick(this, dt => { if (Visuals.Level == VisualLevel.Full) { _t += dt; InvalidateVisual(); } return true; }, 24, Pace.Ambient);
         }
 
         public void Fit()
@@ -478,7 +479,9 @@ namespace Atlas.Weaver
             {
                 var info = Wv.Ft(_hot.Name + "   " + Fmt(_hot.Num("when", 0)) + (M.Config.EraAt(_hot.Num("when", 0)) is Era er ? "  ·  " + er.Name : "") + "\n" + _hot.Blurb, 11, Th.Text);
                 info.MaxTextWidth = 360;
-                var hr = _hits.First(x => x.e == _hot).r;
+                var hit = _hits.FirstOrDefault(x => x.e == _hot);
+                if (hit.e == null) return;
+                var hr = hit.r;
                 double bx = Math.Clamp(hr.Right + 8, 4, w - info.Width - 20), by = Math.Clamp(hr.Top - info.Height - 8, 2, h - info.Height - 10);
                 dc.DrawGeometry(Th.Bg0.A(0.92).Brush(), new Pen(Wv.Of(_hot).A(0.8).Brush(), 1), Cz.Chamfer(info.Width + 16, info.Height + 10, 5).Clone().Also(g => g.Transform = new TranslateTransform(bx - 8, by - 5)));
                 dc.DrawText(info, new Point(bx, by));

@@ -24,7 +24,8 @@ namespace Atlas
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star) });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(2, GridUnitType.Star) });
-            var view = new ChronosView { M = m, Lanes = Prefs.Value.WeaverLanes ?? "era", Open = WvOpen };
+            var view = WvTip(new ChronosView { M = m, Lanes = Prefs.Value.WeaverLanes ?? "era", Open = WvOpen }, "THE TIMELINE  //  WHEEL ZOOMS WHERE THE MOUSE IS · DRAG PANS · CLICK A STAR TO OPEN IT · DOUBLE-CLICK THE SKY FOR A NEW EVENT THERE");
+            ToolTipService.SetInitialShowDelay(view, 1500);
             view.NewAt = t => WvNew(Kind.Event, null, fill: e => { e.Set("when", t.ToString(CultureInfo.InvariantCulture)); if (m.Config.EraAt(t) is Era er) e.Set("era", er.Name); });
             root.Children.Add(WvPageHead("CHRONOS", "THE TIMELINE  ·  " + m.Of(Kind.Event).Count() + " EVENTS  ·  CLOCK: " + (m.Config.Clock ?? "year").ToUpperInvariant(),
                 new CzButton("ERAS", ErasDialog, "\uE787", height: 30, tip: "THE AGES OF THE WORLD: BANDS ON THE TIMELINE"),
@@ -36,7 +37,7 @@ namespace Atlas
             {
                 while (lanes.Children.Count > 1) lanes.Children.RemoveAt(1);
                 foreach (var (id, label) in new[] { ("era", "ONE SKY"), ("personae", "A LANE PER LIFE"), ("loci", "A LANE PER PLACE") })
-                    lanes.Children.Add(new CzButton(label, () => { view.Lanes = id; Prefs.Save(x => x.WeaverLanes = id); Lanes(); view.InvalidateVisual(); }, null, primary: view.Lanes == id, height: 26) { Margin = new Thickness(6, 0, 0, 0) });
+                    lanes.Children.Add(new CzButton(label, () => { view.Lanes = id; Prefs.Save(x => x.WeaverLanes = id); Lanes(); view.InvalidateVisual(); }, null, primary: view.Lanes == id, height: 26, tip: id switch { "era" => "EVERY EVENT ON ONE SKY", "personae" => "A LANE PER PERSONA OR ORDER: A LIFE READS LEFT TO RIGHT; AN EVENT THEY SHARE IS THREADED ACROSS", _ => "A LANE PER PLACE: WHAT HAPPENED WHERE" }) { Margin = new Thickness(6, 0, 0, 0) });
                 lanes.Children.Add(Cz.Mono("     WHEEL ZOOMS  ·  DRAG PANS  ·  DOUBLE-CLICK THE SKY FOR A NEW EVENT THERE", 9, "CzTextFaintBrush").Also(t => t.VerticalAlignment = VerticalAlignment.Center));
             }
             Lanes();
@@ -62,6 +63,7 @@ namespace Atlas
                 var who = Cz.Mono(string.Join(" · ", e.List("who").Concat(e.List("where").Select(x => "@" + x))).ToUpperInvariant(), 9, "CzTextFaintBrush"); who.VerticalAlignment = VerticalAlignment.Center;
                 Grid.SetColumn(who, 3); r.Children.Add(who);
                 r.MouseLeftButtonUp += (s, a) => WvOpen(e);
+                WvTip(r, e.Name.ToUpperInvariant() + "  ·  " + ChronosView.Fmt(e.Num("when", 0)) + (m.Config.EraAt(e.Num("when", 0)) is Era er2 ? "  ·  " + er2.Name.ToUpperInvariant() : "") + "\n" + e.Blurb + "\n\nCLICK TO OPEN");
                 list.Children.Add(r);
             }
             if (list.Children.Count == 0) list.Children.Add(Para("NO EVENTS YET", 11.5, "CzTextFaintBrush"));
@@ -149,6 +151,7 @@ namespace Atlas
                 g.MouseEnter += (s, a) => { if (b != book) glass.Lit = 0.5; };
                 g.MouseLeave += (s, a) => { if (b != book) glass.Lit = 0; };
                 g.MouseLeftButtonUp += (s, a) => { _wvBook = b; WvGo("scaenae", null, false); };
+                WvTip(g, b.Name.ToUpperInvariant() + "  //  " + (b.Text("Logline").Trim() == "" ? "SHOW THIS BOOK'S CHAPTERS AND SCENES" : b.Text("Logline").Trim()));
                 shelf.Children.Add(g);
             }
             var loose = m.Chapters(null).Count + m.Scenes(null).Count;
@@ -168,7 +171,7 @@ namespace Atlas
                 var head = new StackPanel();
                 var log = Cz.Text(string.IsNullOrWhiteSpace(book.Text("Logline")) ? "No logline yet." : book.Text("Logline").Trim(), 14, string.IsNullOrWhiteSpace(book.Text("Logline")) ? "CzTextFaintBrush" : "CzTextBrush");
                 log.TextWrapping = TextWrapping.Wrap; log.TextTrimming = TextTrimming.None; head.Children.Add(log);
-                var tl = new TensionLine { Tint = bc, Open = WvOpen, Margin = new Thickness(0, 10, 0, 0), Points = m.ScenesOf(book).Select(s => (s, s.Num("tension", 50), m.Find(s.Get("chapter"), Kind.Chapter)?.Name ?? "")).ToList() };
+                var tl = new TensionLine { Tint = bc, Open = WvOpen, Margin = new Thickness(0, 10, 0, 0), ToolTip = "THE BOOK'S TENSION: A STAR PER SCENE IN READING ORDER, HIGH = TIGHT. CLICK A STAR TO OPEN THE SCENE; SET TENSION IN EACH SCENE.", Points = m.ScenesOf(book).Select(s => (s, s.Num("tension", 50), m.Find(s.Get("chapter"), Kind.Chapter)?.Name ?? "")).ToList() };
                 head.Children.Add(tl);
                 page.Children.Add(WvPanel(book.Name, (book.Get("status") ?? "seed") + "  ·  " + m.Chapters(book).Count + " chapters  ·  " + m.ScenesOf(book).Count + " scenes  ·  " + m.WordsOf(book).ToString("#,0") + " words" + (book.Num("target", 0) > 0 ? " of " + book.Num("target", 0).ToString("#,0") : ""),
                     head, bc, right: new CzButton("OPEN THE BOOK", () => WvOpen(book), "\uE8A5", height: 24)));
@@ -220,6 +223,7 @@ namespace Atlas
             g.Children.Add(sp);
             g.MouseEnter += (a, b) => glass.Lit = 0.7; g.MouseLeave += (a, b) => glass.Lit = 0;
             g.MouseLeftButtonUp += (a, b) => WvOpen(s);
+            WvTip(g, s.Name.ToUpperInvariant() + "  ·  " + status.ToUpperInvariant() + "\nPOV " + (s.Get("pov") ?? "—") + "  ·  " + (s.Get("where") ?? "nowhere yet") + "  ·  TENSION " + (s.Get("tension") ?? "—") + "\n" + (s.Text("Beats").Trim() is string bt && bt != "" ? bt : "No beats yet.") + "\n\nCLICK TO WRITE IT");
             return g;
         }
 
@@ -254,7 +258,8 @@ namespace Atlas
             cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
             cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(340) });
             Grid.SetRow(cols, 1); root.Children.Add(cols);
-            var web = new WebMatrix { M = m, Open = WvOpen, Margin = new Thickness(6) };
+            var web = WvTip(new WebMatrix { M = m, Open = WvOpen, Margin = new Thickness(6) }, "ROWS BOND TO COLUMNS: A CELL GLOWS IN THE BOND'S COLOUR, BRIGHTER WHEN STRONGER; A RING COUNTS THE SCENES THEY SHARE. HOVER A CELL TO READ BOTH SIDES; CLICK A NAME TO OPEN IT.");
+            ToolTipService.SetInitialShowDelay(web, 2000);
             web.Refresh();
             var frame = new Grid();
             frame.Children.Add(new Glass { Cut = 12, Brackets = true, Tint = Cz.T.Select });
@@ -271,6 +276,7 @@ namespace Atlas
                 var dot = new StarDot(Wv.Bond(b.Type), 3) { Width = 14, Height = 14, Margin = new Thickness(0, 0, 6, 0) }; DockPanel.SetDock(dot, Dock.Left); r.Children.Add(dot);
                 r.Children.Add(Cz.Text(p.Name + "  →  " + b.Type + "  →  " + b.To, 12));
                 r.MouseLeftButtonUp += (s, a) => WvOpen(p);
+                WvTip(r, p.Name.ToUpperInvariant() + " IS " + b.Type.ToUpperInvariant() + " TO " + b.To.ToUpperInvariant() + " (" + b.Strength + ")  //  CLICK TO OPEN " + p.Name.ToUpperInvariant());
                 tl.Children.Add(r);
             }
             if (ties.Count == 0) tl.Children.Add(Para("NO BONDS YET  //  A PERSONA'S WEB PANEL ADDS THEM (OR THE DEMIURGE DOES)", 11, "CzTextFaintBrush"));

@@ -46,13 +46,14 @@ namespace Atlas
             var (nrow, nbox) = WvLine(e.Name, "Name", 26, 50, "CzFontHead");
             nbox.FontWeight = FontWeights.SemiBold;
             nbox.Foreground = tint.Mix(T.Text, 0.55).Brush();
+            WvTip(nrow, "ITS NAME  //  RENAME IT HERE (ENTER): ITS FILE AND EVERY REFERENCE TO IT FOLLOW");
             nbox.LostKeyboardFocus += (s, a) => RenameEntry(e, nbox.Text);
             nbox.KeyDown += (s, a) => { if (a.Key == Key.Enter) { RenameEntry(e, nbox.Text); Keyboard.ClearFocus(); } };
             top.Children.Add(nrow);
             main.Children.Add(top);
 
             // a line that says what it is (the lead), as a Glyph page
-            var leadFrame = TextFrame(e.Lead, e, "lead", 84, tint, out _wvLead, "THE GIST  //  A LINE OR TWO", null);
+            var leadFrame = TextFrame(e.Lead, e, "lead", 84, tint, out _wvLead, "THE GIST  //  A LINE OR TWO", null, WvSectionHelp("lead"));
             main.Children.Add(leadFrame);
 
             // the facts, grouped into panels that flow
@@ -83,7 +84,7 @@ namespace Atlas
             fileRow.Children.Add(new CzButton("ON THE SKY", () => { WvFlush(); WvGo("astrolabe", null); _astro?.Focus(Astrolabe.IdOf(e)); }, "\uE81E", height: 26) { Margin = new Thickness(0, 0, 6, 6) });
             fileRow.Children.Add(new CzButton("RELOAD", WvReload, "\uE72C", height: 26, tip: "READ IT AGAIN FROM DISK (CHANGED ELSEWHERE)") { Margin = new Thickness(0, 0, 6, 6) });
             info.Children.Add(fileRow);
-            side.Children.Add(WvPanel("THE FILE", null, info));
+            side.Children.Add(WvPanel("THE FILE", null, info, tip: "WHERE THIS ENTRY LIVES: A MARKDOWN NOTE YOU CAN OPEN ANYWHERE"));
             var sideScroll = WvScroll(side); Grid.SetColumn(sideScroll, 2);
             grid.Children.Add(sideScroll);
             if (_wvSaved != null) { _wvSaved.Text = "✓  SAVED"; _wvSaved.SetResourceReference(TextBlock.ForegroundProperty, "CzTextFaintBrush"); }
@@ -105,7 +106,7 @@ namespace Atlas
         }
 
         /// <summary>A framed Glyph box with a title row (and an optional ✦ that asks the Muse for this text).</summary>
-        private Grid TextFrame(string text, Entry e, string section, double height, Color tint, out WText box, string title, Action weave)
+        private Grid TextFrame(string text, Entry e, string section, double height, Color tint, out WText box, string title, Action weave, string help = null)
         {
             var g = new Grid { Margin = new Thickness(0, 0, 0, 12) };
             g.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -120,24 +121,28 @@ namespace Atlas
             var words = Cz.Mono(Mythos.CountWords(text) + " W", 9, "CzTextFaintBrush"); words.Margin = new Thickness(0, 0, 10, 0); words.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(words, Dock.Right); head.Children.Add(words);
             var t = Cz.Mono(title.ToUpperInvariant(), 10, "CzAccentBrush"); t.Foreground = tint.Mix(Cz.T.Text, 0.3).Brush(); t.VerticalAlignment = VerticalAlignment.Center;
+            help ??= WvSectionHelp(title);
+            WvTip(t, help + "\n\nA Glyph page: lists, tables and pictures work; the tool bar shows while you write. Drag the line under the box to resize it.");
+            WvTip(words, "WORDS IN IT WHEN OPENED (UPDATES ON SAVE)");
             head.Children.Add(t);
             g.Children.Add(head);
             var frame = new Grid();
             frame.Children.Add(new Glass { Cut = 9, Tint = tint, Brackets = false });
+            WvTip(frame, help); ToolTipService.SetInitialShowDelay(frame, 1600); ToolTipService.SetShowsToolTipOnKeyboardFocus(frame, false);
             var wt = new WText(text, e.Path ?? System.IO.Path.Combine(_wm.Root, "entry.md"), compact: true);
             wt.Changed += () => { WvTouch(); };
             var host = new ContentControl { Content = wt.View, Margin = new Thickness(8, 4, 6, 4), Focusable = false };
             frame.Children.Add(host);
             Grid.SetRow(frame, 1); g.Children.Add(frame);
             // drag the bottom edge to make it taller
-            var grip = new Rectangle { Height = 6, Cursor = Cursors.SizeNS, Fill = Brushes.Transparent, Margin = new Thickness(40, 0, 40, 0) };
+            var grip = WvTip(new Rectangle { Height = 6, Cursor = Cursors.SizeNS, Fill = Brushes.Transparent, Margin = new Thickness(40, 0, 40, 0) }, "DRAG TO MAKE THE BOX TALLER OR SHORTER");
             var gripLine = new Rectangle { Height = 2, Width = 46, IsHitTestVisible = false, Opacity = 0.5 }; gripLine.SetResourceReference(Shape.FillProperty, "CzLineBrush");
             Grid.SetRow(grip, 2); Grid.SetRow(gripLine, 2); g.Children.Add(gripLine); g.Children.Add(grip);
             double startH = 0, startY = 0;
             grip.MouseLeftButtonDown += (s, a) => { startH = g.RowDefinitions[1].ActualHeight; startY = a.GetPosition(g).Y; grip.CaptureMouse(); a.Handled = true; };
             grip.MouseMove += (s, a) => { if (grip.IsMouseCaptured) g.RowDefinitions[1].Height = new GridLength(Math.Clamp(startH + a.GetPosition(g).Y - startY, 60, 1600)); };
             grip.MouseLeftButtonUp += (s, a) => grip.ReleaseMouseCapture();
-            wt.Changed += () => words.Text = "";
+            wt.Changed += () => words.Text = "●";
             box = wt;
             return g;
         }
@@ -195,7 +200,12 @@ namespace Atlas
                 foreach (var f in fields) body.Children.Add(FieldRow(e, f, tint, () => { Shape(); radar.InvalidateVisual(); }));
             }
             else foreach (var f in fields) body.Children.Add(FieldRow(e, f, tint, null));
-            var p = WvPanel(GroupTitle(e.Kind, group), null, body, tint, new Thickness(0, 0, 12, 12));
+            var p = WvPanel(GroupTitle(e.Kind, group), null, body, tint, new Thickness(0, 0, 12, 12), tip: group switch
+            {
+                "who" => "WHO OR WHAT IT IS, AND WHERE IT BELONGS", "looks" => "HOW THEY LOOK: SHORT, EXACT WORDS", "mind" => "THE BEHAVIOUR PROFILE: SIX TRAITS (0–100) DRAWN AS A RADAR, AND THE MOOD NOW. THE CHORUS AND DEMIURGE READ THEM.",
+                "web" => "ITS TIES: BONDS TO OTHERS, AND ITS STAR'S COLOUR ON THE ASTROLABE", "when" => "WHEN IT HAPPENS ON THE STORY'S CLOCK, AND HOW MUCH IT MATTERS", "scene" => "THE SCENE'S PLACE IN THE BOOK, ITS CAST, WHERE AND WHEN, AND ITS TENSION",
+                _ => "ITS SHORT FACTS (THEY LIVE IN THE FILE'S FRONT MATTER)",
+            });
             p.Width = width; p.VerticalAlignment = VerticalAlignment.Top;
             return p;
         }
@@ -207,7 +217,8 @@ namespace Atlas
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(104) });
             row.ColumnDefinitions.Add(new ColumnDefinition());
             var label = Cz.Mono(f.Label.ToUpperInvariant(), 9.5, "CzTextDimBrush"); label.VerticalAlignment = f.Type is FieldType.Bonds or FieldType.Refs or FieldType.Image ? VerticalAlignment.Top : VerticalAlignment.Center; label.Margin = new Thickness(0, 6, 6, 0);
-            if (f.Tip != null) label.ToolTip = f.Tip;
+            var help = WvFieldHelp(e.Kind, f);
+            WvTip(label, help);
             row.Children.Add(label);
             FrameworkElement ed = f.Type switch
             {
@@ -222,6 +233,7 @@ namespace Atlas
                 FieldType.Image => ImageEd(e, f, changed),
                 _ => TextEd(e, f, changed),
             };
+            if (ed.ToolTip == null && f.Type is FieldType.Text or FieldType.Number or FieldType.Slider) WvTip(ed, help);
             Grid.SetColumn(ed, 1); row.Children.Add(ed);
             return row;
         }
@@ -250,7 +262,7 @@ namespace Atlas
         {
             var opts = f.Key == "era" ? _wm.Config.Eras.Select(x => x.Name).ToArray() : f.Options;
             var cur = e.Get(f.Key);
-            var b = new CzButton(string.IsNullOrWhiteSpace(cur) ? "—" : cur.ToUpperInvariant(), null, "\uE70D", height: 28) { HorizontalAlignment = HorizontalAlignment.Left };
+            var b = new CzButton(string.IsNullOrWhiteSpace(cur) ? "—" : cur.ToUpperInvariant(), null, "\uE70D", height: 28, tip: "CLICK TO CHOOSE  //  " + WvFieldHelp(e.Kind, f)) { HorizontalAlignment = HorizontalAlignment.Left };
             b.Click = () =>
             {
                 var items = opts.Select(o => new CzMenu.Item { Text = o.ToUpperInvariant(), Check = string.Equals(o, e.Get(f.Key), StringComparison.OrdinalIgnoreCase), Click = () => { SetField(e, f.Key, o, changed); b.SetLabel(o.ToUpperInvariant()); } }).ToList();
@@ -448,6 +460,7 @@ namespace Atlas
                 r.MouseEnter += (s, a) => n.SetResourceReference(TextBlock.ForegroundProperty, "CzSelectBrush");
                 r.MouseLeave += (s, a) => n.SetResourceReference(TextBlock.ForegroundProperty, "CzTextBrush");
                 r.MouseLeftButtonUp += (s, a) => WvOpen(t.x);
+                WvTip(r, (incoming == null ? "BOTH WAYS" : incoming == true ? "IT POINTS HERE" : "THIS POINTS AT IT") + "  ·  " + t.how.ToUpperInvariant() + "\n" + t.x.Name.ToUpperInvariant() + ": " + t.x.Blurb + "\n\nCLICK TO OPEN");
                 sp.Children.Add(r);
             }
             // one row per entry, every way it's tied (POV · CAST, RIVAL ⇄)
@@ -463,7 +476,7 @@ namespace Atlas
                 if (scenes.Count > 0) sp.Children.Add(Cz.Mono("IN " + scenes.Count + " SCENES  ·  POV IN " + scenes.Count(s => (s.Get("pov") ?? "").Trim().ToLowerInvariant() == e.Key), 9.5, "CzTextDimBrush").Also(t => t.Margin = new Thickness(0, 6, 0, 0)));
             }
             if (sp.Children.Count == 0) sp.Children.Add(Para("NO THREADS YET  //  LINK IT TO A PLACE, A PERSONA, AN EVENT", 11, "CzTextFaintBrush"));
-            return WvPanel("THREADS", outs.Count + " OUT  ·  " + ins.Count + " IN", sp, Cz.T.Select);
+            return WvPanel("THREADS", outs.Count + " OUT  ·  " + ins.Count + " IN", sp, Cz.T.Select, tip: "EVERY LINK: → WHAT THIS POINTS AT  ·  ← WHAT POINTS HERE  ·  ⇄ BOTH");
         }
 
         // ------------------------------------------------------------------ the Moirai, beside an entry
@@ -502,7 +515,7 @@ namespace Atlas
                     break;
             }
             Gen("onomastes", "ONOMASTES  ·  NAMES", "NEW NAMES FOR IT (OFFLINE ONES AT ONCE, THE MODEL'S AFTER)", () => NamesDialog(e.Kind, e));
-            return WvPanel("MOIRAI", "THEY WRITE WITH YOU", sp, Cz.T.Warn);
+            return WvPanel("MOIRAI", "THEY WRITE WITH YOU", sp, Cz.T.Warn, tip: "THE GENERATORS FOR THIS KIND OF ENTRY. THEY READ THE WORLD AS CANON; NOTHING CHANGES UNTIL YOU ACCEPT. ⚙ = EACH ONE'S SETTINGS.");
         }
 
         /// <summary>Run a generator: the output shows beside the entry (thinking, then the text), with its own buttons.</summary>
@@ -543,6 +556,7 @@ namespace Atlas
             else
             {
                 var t = Cz.Text(text ?? "", 12.5, error ? "CzWarnBrush" : "CzTextBrush"); t.TextWrapping = TextWrapping.Wrap; t.TextTrimming = TextTrimming.None;
+                WvTip(t, error ? "WHAT WENT WRONG  //  ⚙ ON THE GENERATOR TO PICK ANOTHER MODEL" : "WHAT IT WROTE  //  NOTHING IS SAVED UNTIL YOU PICK A BUTTON BELOW");
                 var box = new ScrollViewer { Content = t, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
                 sp.Children.Add(box);
                 var row = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
