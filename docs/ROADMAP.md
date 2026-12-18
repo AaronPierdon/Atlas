@@ -14,6 +14,27 @@ the local repo is where work happens, GitHub is only for publishing. Nothing ent
 - **The spec wins:** where an older chunk below disagrees with `docs/design/LAB.md`, the spec is right.
 
 ## Now
+### PH — The phone: Atlas on Android (Aaron, 2026-12-18: thinking it over; app project: `Atlas_Android`, made 2026-12-11, still the empty template)
+Grows out of R19 / R43 and `atlas-mobile-plan.md` (Kotlin + Compose, min SDK 31; OneDrive through Microsoft Graph with
+Aaron's sign-in; OneDrive stays the only truth; no server, no database). Built in waves; each wave is useful alone.
+- **Wave 1 — Jot (the MVP, first):** capture and edit on the fly.
+  - R87 Sign in (MSAL), find `▤ Atlas`, list The Lab's projects (their `⌬ Catalyzer\catalyzer.json`) and groups.
+  - R88 A project's NOTES.md: read, append a line, edit (the notes drawer's format, so the PC and Claude read it
+    as-is). Each quick note also lands as its own small file if NOTES.md changed on the PC meanwhile (no clobbering).
+  - R89 New idea → a new .md in the Codex's Ideas (one file per capture: can't collide). Claude extrapolates later.
+  - R90 Widgets (Glance): "note to <project>" (pinned per project) and "new idea"; one tap, type or speak, done.
+  - Size: M. Needs nothing from the PC first.
+- **Wave 2 — Lists:** R91 read and edit lists, R92 a widget per list (tick items from the home screen). Needs the
+  conflict-safe list format built and lived with on the PC first (mobile plan, wait-list item 2). Size: M.
+- **Wave 3 — Files:** R93 browse the Lab, Codex and Warehouse; open PDFs (Android's PdfRenderer) and pictures,
+  anything else hands off to its app. R94 **the Atlas folder kept on the phone**: an app-owned mirror kept current
+  with Graph delta sync (OneDrive's own "keep offline" stores files where other apps can't open them, and folders
+  need a Microsoft 365 plan), so everything above works offline. Size: L.
+- **Wave 4 — the rest:** R95 Story Weaver on the phone (read a world, write a scene's draft and beats); R96 COMPUTERS
+  status (the `⌬ Status` files) and new Lab projects through the Remote Inbox; R67 / chunk P previews; LINK on/off.
+- Open: the look (Aaron); which lists go first; voice notes (Android speech-to-text into a note) in wave 1 or later.
+- Before wave 1: Aaron tries Story Weaver (2.29) on the PC — its feedback may change what the phone's notes need.
+
 ### W — Story Weaver (Aaron, 2026-12-18; 2.29.0 built while he was away, waiting for his look)
 - Built: see SUMMARY → Story Weaver. Eternia is the first world (R70 done as its Mythos).
 - Next, when Aaron has looked: R80 pin stars on the Astrolabe (positions saved in weaver.json); R81 word goals per
